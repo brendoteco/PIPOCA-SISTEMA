@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-14b-funcionario -->
+<!-- PIPOCA-VERSAO:2026-12-14c-bloqueio -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -91,12 +91,26 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 .pixval{font-weight:800;font-size:28px;color:var(--success);text-align:center;margin:4px 0 10px}
 .pixqr{background:#fff;border-radius:12px;padding:6px;width:100%;max-width:280px;margin:0 auto 10px}.pixqr svg{width:100%;height:auto;display:block}
 .pixcode{position:fixed;opacity:0;pointer-events:none;height:1px;width:1px;left:0;top:0}
+.lock{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 0%,#2a1408 0%,var(--bg) 60%);display:none;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.lock.on{display:flex}
+.lockbox{width:100%;max-width:380px;text-align:center;margin:auto}
+.locklogo{width:92px;height:92px;margin:0 auto 12px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 8px 30px rgba(255,107,53,.35)}
+.lockbox h2{font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.locksub{color:var(--muted);font-size:13px;margin:6px 0 24px}
+.lockbtn{display:block;width:100%;border:none;border-radius:16px;padding:20px 16px;font:800 19px 'Poppins';color:#fff;cursor:pointer;margin-bottom:14px}
+.lockbtn small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:3px}
+.lockbtn.admin{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
+.lockbtn.func{background:var(--surface-light);border:2px solid var(--surface-hover)}
+.lockbtn:active{transform:scale(.98)}
+.lockform{text-align:left;background:var(--surface);border:1px solid var(--surface-light);border-radius:16px;padding:18px}
+.lockform h3{font-size:18px;font-weight:800;margin-bottom:14px;text-align:center}
+.lockerro{display:none;background:#3a0f0f;border:1px solid var(--danger);color:#ff8c80;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:14px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="header">
  <div class="logo"><div class="logo-icon">🍿</div><div style="min-width:0"><h1 id="hName">Pipoca Express</h1><p id="hClock">--:--:--</p></div></div>
- <div class="hr"><button class="pbtn" id="btnFunc" onclick="abrirFunc()">👷 Sou funcionário</button><button class="pbtn" id="btnSairFunc" onclick="sairFunc()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
+ <div class="hr"><button class="pbtn" id="btnFunc" onclick="abrirFunc()">👷 Sou funcionário</button><button class="pbtn" id="btnSairFunc" onclick="sairFunc()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="btnSairAdmin" onclick="sairAdmin()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
 </div>
 <div class="banner" id="banner"></div><div id="syncBar" style="display:none;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:14px"></div><div id="novoAlerta" onclick="fecharAlerta()" style="display:none;background:#b45309;color:#fff;text-align:center;padding:14px;font-weight:800;font-size:17px;cursor:pointer"></div>
 
@@ -236,7 +250,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14b-funcionario</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14c-bloqueio</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -248,7 +262,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <div class="ig"><label>Nova senha</label><input id="newPass" type="password" placeholder="••••"></div>
     <button class="btn" onclick="changePass()">🔑 Alterar senha</button>
     <div class="title" style="margin-top:18px">👷 Funcionário</div>
-    <div class="hint">O funcionário entra pelo botão "Sou funcionário", vê todos os pedidos com valores e clica em Aceitar → Preparado/Pronto → Entregue. Ele NÃO vê Financeiro, Config, custo nem lucro. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
+    <div class="hint">O funcionário entra pela tela de abertura, em "Sou funcionário", vê todos os pedidos com valores e clica em Aceitar → Preparado/Pronto → Entregue. Ele NÃO vê Financeiro, Config, custo nem lucro. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
     <div class="line"><span>Senha do funcionário</span><b id="funcStatus">não cadastrada</b></div>
     <div class="ig"><label>Nova senha do funcionário</label><input id="funcPass" type="password" inputmode="numeric" placeholder="••••"></div>
     <div class="row"><button class="btn g" onclick="removerFunc()">Remover</button><button class="btn" onclick="salvarFunc()">👷 Salvar senha do funcionário</button></div>
@@ -274,6 +288,27 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 <div id="confOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div id="confMsg" style="font-size:17px;margin-bottom:16px"></div><div class="row"><button class="btn g" id="confNao">Cancelar</button><button class="btn ok" id="confSim">Confirmar</button></div></div></div>
 <div id="senhaOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:17px;margin-bottom:12px">🔑 Senha</div><input id="senhaInp" type="password" inputmode="numeric" style="width:100%;margin-bottom:14px"><div class="row"><button class="btn g" id="senhaCanc">Cancelar</button><button class="btn ok" id="senhaOk">Entrar</button></div></div></div>
 <div id="funcOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:19px;font-weight:800;margin-bottom:12px">👷 Área do funcionário</div><div class="ig"><label>Seu nome</label><input id="funcNome" placeholder="Ex.: João" autocomplete="off"></div><div class="ig"><label>Senha do funcionário</label><input id="funcSenha" type="password" inputmode="numeric" placeholder="••••"></div><div class="row"><button class="btn g" onclick="fecharFunc()">Cancelar</button><button class="btn ok" onclick="entrarFunc()">Entrar</button></div></div></div>
+<div class="lock" id="lockOv"><div class="lockbox">
+ <div class="locklogo">🍿</div>
+ <h2 id="lockNome">Pipoca Express</h2>
+ <p class="locksub">Quem vai entrar?</p>
+ <div class="lockerro" id="lockErro"></div>
+ <div id="lockEscolha">
+  <button class="lockbtn admin" onclick="lockEscolha('admin')">🔑 Sou admin<small>Acesso completo: atender, fila, financeiro e configurações</small></button>
+  <button class="lockbtn func" onclick="lockEscolha('func')">👷 Sou funcionário<small>Só os pedidos: aceitar, preparado e entregue</small></button>
+ </div>
+ <div class="lockform" id="lockAdmin" style="display:none">
+  <h3>🔑 Entrar como admin</h3>
+  <div class="ig"><label>Senha do admin</label><input id="lockAdminSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarAdmin()"></div>
+  <div class="row"><button class="btn g" onclick="lockVoltar()">Voltar</button><button class="btn ok" onclick="entrarAdmin()">Entrar</button></div>
+ </div>
+ <div class="lockform" id="lockFunc" style="display:none">
+  <h3>👷 Entrar como funcionário</h3>
+  <div class="ig"><label>Seu nome</label><input id="lockFuncNome" placeholder="Ex.: João" autocomplete="off"></div>
+  <div class="ig"><label>Senha do funcionário</label><input id="lockFuncSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarFuncLock()"></div>
+  <div class="row"><button class="btn g" onclick="lockVoltar()">Voltar</button><button class="btn ok" onclick="entrarFuncLock()">Entrar</button></div>
+ </div>
+</div></div>
 <div class="nav">
  <button class="active" data-s="atend" onclick="go('atend')"><span class="i">🛒</span>Atender</button>
  <button data-s="fila" onclick="go('fila')"><span class="i">📋</span>Fila<span class="bd" id="bd" style="display:none">0</span></button>
@@ -381,7 +416,7 @@ function addDespesa(){const n=$('dpNome').value.trim()||'Despesa',v=num($('dpVal
 function delDespesa(id){S.despesas=S.despesas.filter(x=>x.id!==id);save();renderAll()}
 function saveLoja(){S.cfg.nome=$('cNome').value.trim()||'Pipoca Express';S.cfg.tel=$('cTel').value.trim();S.cfg.end=$('cEnd').value.trim();S.cfg.whats=$('cWhats').value.replace(/\D/g,'');save();renderAll();toast('Dados salvos')}
 function changePass(){const o=$('oldPass').value,n=$('newPass').value;if(o!==S.cfg.senha){toast('Senha atual incorreta',1);return}if(n.length<4){toast('Mínimo 4 dígitos',1);return}S.cfg.senha=n;save();$('oldPass').value='';$('newPass').value='';toast('Senha alterada')}
-function clearAll(){if(!confirm('Apagar TODOS os dados (vendas, produtos, configurações)?'))return;if(!confirm('Tem certeza? Não dá para desfazer. Exporte um backup antes se precisar.'))return;S=DEF();unlocked=false;save();renderAll();go('atend');toast('Dados apagados')}
+function clearAll(){if(!confirm('Apagar TODOS os dados (vendas, produtos, configurações)?'))return;if(!confirm('Tem certeza? Não dá para desfazer. Exporte um backup antes se precisar.'))return;S=DEF();unlocked=false;modoFunc=false;limparSessao();save();renderAll();aplicarModo();mostrarBloqueio();toast('Dados apagados')}
 
 /* ---------- FINANCEIRO ---------- */
 function dayStart(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
@@ -570,7 +605,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-14b-funcionario';
+const PIPOCA_VERSAO='2026-12-14c-bloqueio';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -605,7 +640,7 @@ editOrder=async function(id){const i=S.queue.findIndex(x=>x.id===id);if(i<0)retu
 delOrder=async function(id){const i=S.queue.findIndex(x=>x.id===id);if(i<0||!(await confirmar('Cancelar Cliente '+S.queue[i].n+'? A venda sai do financeiro.')))return;stockApply(S.queue[i].items,-1);S.queue.splice(i,1);if(S.editing===i){S.editing=null;S.cart=[]}else if(S.editing!==null&&S.editing>i)S.editing--;save();renderAll()};
 resetQueue=async function(){if(!(await confirmar('Reiniciar a fila? A contagem volta para Cliente 1. As vendas ficam salvas no financeiro.')))return;S.hist=S.hist.concat(S.queue);S.queue=[];S.cart=[];S.editing=null;S.counter=1;S.pay='dinheiro';S.paid=null;S.recebido=0;save();renderAll();toast('Fila reiniciada');go('atend')};
 delProd=async function(id){const p=S.products.find(x=>x.id===id);if(!p||!(await confirmar('Excluir "'+p.name+'"?')))return;S.products=S.products.filter(x=>x.id!==id);save();renderProdEdit();renderAtend()};
-clearAll=async function(){if(!(await confirmar('Apagar TODOS os dados (vendas, produtos, configurações)?')))return;if(!(await confirmar('Tem certeza? Não dá para desfazer. Exporte um backup antes se precisar.')))return;S=DEF();unlocked=false;save();renderAll();go('atend');toast('Dados apagados')};
+clearAll=async function(){if(!(await confirmar('Apagar TODOS os dados (vendas, produtos, configurações)?')))return;if(!(await confirmar('Tem certeza? Não dá para desfazer. Exporte um backup antes se precisar.')))return;S=DEF();unlocked=false;modoFunc=false;limparSessao();save();renderAll();aplicarModo();mostrarBloqueio();toast('Dados apagados')};
 importData=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);const st=d.state||d;if(!st.products)throw 0;if(!(await confirmar('Substituir os dados atuais pelo backup?')))return;S=merge(st);save();renderAll();renderCfg();toast('Backup importado')}catch(e){toast('Arquivo inválido',1)}inp.value=''};r.readAsText(f)};
 /* produtos: ativo, foto/emoji, margem */
 addProduct=function(){S.products.push({id:S.nextId++,name:'Novo produto',price:0,cost:0,ativo:true,emoji:'🍿'});save();renderProdEdit();renderAtend();toast('Produto novo: preencha preço e custo')};
@@ -658,9 +693,9 @@ function abrirFunc(){if(!S.cfg.funcHash){toast('Senha do funcionário ainda não
 function fecharFunc(){$('funcOv').style.display='none'}
 async function entrarFunc(){const nome=$('funcNome').value.trim(),senha=$('funcSenha').value;if(!senha){toast('Digite a senha do funcionário',1);return}
  if(await hashSenha(senha)!==S.cfg.funcHash){toast('Senha do funcionário incorreta',1);return}
- funcNome=nome;try{localStorage.setItem('pipoca_func_nome',nome);localStorage.setItem('pipoca_modo','func')}catch(e){}
- modoFunc=true;unlocked=false;fecharFunc();aplicarModo();toast('👷 Olá'+(nome?', '+nome:'')+'! Pedidos na tela.')}
-function sairFunc(){modoFunc=false;try{localStorage.removeItem('pipoca_modo')}catch(e){}aplicarModo();go('atend');toast('Você saiu da área do funcionário')}
+ funcNome=nome;try{localStorage.setItem('pipoca_func_nome',nome);localStorage.setItem('pipoca_modo','func');localStorage.setItem('pipoca_sessao','func');localStorage.setItem('pipoca_sessao_fp',S.cfg.funcHash)}catch(e){}
+ modoFunc=true;unlocked=false;fecharFunc();esconderBloqueio();aplicarModo();toast('👷 Olá'+(nome?', '+nome:'')+'! Pedidos na tela.')}
+function sairFunc(){modoFunc=false;unlocked=false;limparSessao();aplicarModo();mostrarBloqueio();toast('Você saiu da área do funcionário')}
 function aplicarModo(){
  $('btnFunc').style.display=modoFunc?'none':'';$('btnSairFunc').style.display=modoFunc?'':'none';
  $('pBtn').style.display=modoFunc?'none':'';$('hdrNext').style.display=modoFunc?'none':'';
@@ -669,8 +704,53 @@ function aplicarModo(){
  renderAll()}
 const _goFunc=go;go=function(s){if(modoFunc&&s!=='fila'){toast('👷 Área do funcionário: só os pedidos',1);return _goFunc('fila')}return _goFunc(s)};
 const _renderCfgFunc=renderCfg;renderCfg=function(){_renderCfgFunc();renderFuncStatus()};
+/* ===== TELA DE BLOQUEIO — admin / funcionário ===== */
+let bloqueado=false;
+function fpAdmin(){return 'sha256:'+sha256hex('pipoca-admin:'+S.cfg.senha)}
+function salvarSessao(modo,fp){try{localStorage.setItem('pipoca_sessao',modo);localStorage.setItem('pipoca_sessao_fp',fp||'');if(modo==='func')localStorage.setItem('pipoca_modo','func');else localStorage.removeItem('pipoca_modo')}catch(e){}}
+function limparSessao(){try{localStorage.removeItem('pipoca_sessao');localStorage.removeItem('pipoca_sessao_fp');localStorage.removeItem('pipoca_modo')}catch(e){}}
+function lerSessao(){try{return{modo:localStorage.getItem('pipoca_sessao'),fp:localStorage.getItem('pipoca_sessao_fp')}}catch(e){return{modo:null,fp:null}}}
+function lockErro(msg){const e=$('lockErro');e.textContent=msg||'';e.style.display=msg?'block':'none'}
+function mostrarBloqueio(msg){bloqueado=true;$('lockNome').textContent=S.cfg.nome||'Pipoca Express';$('lockEscolha').style.display='block';$('lockAdmin').style.display='none';$('lockFunc').style.display='none';$('lockAdminSenha').value='';$('lockFuncSenha').value='';lockErro(msg||'');$('lockOv').classList.add('on');atualizarBotoesSair()}
+function esconderBloqueio(){bloqueado=false;$('lockOv').classList.remove('on');lockErro('');atualizarBotoesSair()}
+function lockVoltar(){mostrarBloqueio()}
+function lockEscolha(modo){
+ if(modo==='func'&&!S.cfg.funcHash){lockErro('👷 Senha do funcionário ainda não cadastrada. O admin entra e cadastra em Config > Segurança.');return}
+ lockErro('');$('lockEscolha').style.display='none';
+ if(modo==='admin'){$('lockAdmin').style.display='block';$('lockFunc').style.display='none';setTimeout(()=>$('lockAdminSenha').focus(),50)}
+ else{$('lockFunc').style.display='block';$('lockAdmin').style.display='none';$('lockFuncNome').value=funcNome||'';setTimeout(()=>$(funcNome?'lockFuncSenha':'lockFuncNome').focus(),50)}}
+function entrarAdmin(){const v=$('lockAdminSenha').value;
+ if(!v){lockErro('Digite a senha do admin.');return}
+ if(v!==S.cfg.senha){lockErro('❌ Senha do admin incorreta. Tente de novo.');$('lockAdminSenha').value='';$('lockAdminSenha').focus();return}
+ modoFunc=false;unlocked=true;salvarSessao('admin',fpAdmin());esconderBloqueio();aplicarModo();_goOrig('atend');toast('🔑 Bem-vindo, admin! Acesso completo.')}
+async function entrarFuncLock(){$('funcNome').value=$('lockFuncNome').value;$('funcSenha').value=$('lockFuncSenha').value;
+ if(!$('lockFuncSenha').value){lockErro('Digite a senha do funcionário.');return}
+ if(await hashSenha($('lockFuncSenha').value)!==S.cfg.funcHash){lockErro('❌ Senha do funcionário incorreta. Tente de novo.');$('lockFuncSenha').value='';$('lockFuncSenha').focus();return}
+ await entrarFunc()}
+function sairAdmin(){modoFunc=false;unlocked=false;limparSessao();aplicarModo();mostrarBloqueio();toast('Você saiu. Até logo!')}
+function atualizarBotoesSair(){const bf=$('btnFunc');if(bf)bf.style.display='none';
+ const sf=$('btnSairFunc');if(sf)sf.style.display=(modoFunc&&!bloqueado)?'':'none';
+ const sa=$('btnSairAdmin');if(sa)sa.style.display=(!modoFunc&&!bloqueado&&lerSessao().modo==='admin')?'':'none'}
+const _aplicarModoLock=aplicarModo;aplicarModo=function(){_aplicarModoLock();atualizarBotoesSair()};
+const _goLock=go;go=function(s){if(bloqueado)return;return _goLock(s)};
+const _changePassLock=changePass;changePass=function(){const antes=S.cfg.senha;_changePassLock();if(S.cfg.senha!==antes&&lerSessao().modo==='admin')salvarSessao('admin',fpAdmin())};
+/* sessão antiga não fura senha trocada/removida (conferido a cada sincronização) */
+function validarSessao(){const sess=lerSessao();
+ if(modoFunc){if(!S.cfg.funcHash||sess.fp!==S.cfg.funcHash){modoFunc=false;unlocked=false;limparSessao();aplicarModo();mostrarBloqueio('👷 A senha do funcionário foi trocada ou removida. Entre de novo com a senha nova.');toast('Sessão do funcionário encerrada',1,4000)}return}
+ if(bloqueado&&sess.modo==='func'&&S.cfg.funcHash){if(sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;esconderBloqueio();aplicarModo();toast('👷 Olá'+(funcNome?', '+funcNome:'')+'! Pedidos na tela.')}else limparSessao()}
+ if(!bloqueado&&sess.modo==='admin'&&sess.fp!==fpAdmin()){unlocked=false;limparSessao();aplicarModo();mostrarBloqueio('🔑 A senha do admin foi trocada. Entre de novo.')}
+ const ln=$('lockNome');if(bloqueado&&ln)ln.textContent=S.cfg.nome||'Pipoca Express'}
+const _syncReceberLock=syncReceber;syncReceber=async function(){await _syncReceberLock();validarSessao()};
+function iniciarBloqueio(){let sess=lerSessao();
+ /* quem já era funcionário antes desta tela continua funcionário */
+ if(!sess.modo&&modoFunc&&S.cfg.funcHash){salvarSessao('func',S.cfg.funcHash);sess=lerSessao()}
+ if(sess.modo==='func'&&S.cfg.funcHash&&sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;aplicarModo();return}
+ if(sess.modo==='admin'&&sess.fp===fpAdmin()){modoFunc=false;unlocked=true;aplicarModo();return}
+ /* funcionário aguardando a senha chegar pela sincronização: fica no bloqueio sem perder a sessão */
+ if(!(sess.modo==='func'&&!S.cfg.funcHash))limparSessao();
+ modoFunc=false;unlocked=false;aplicarModo();mostrarBloqueio()}
 /* init */
-aplicarModo();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
+iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
 window.addEventListener('online',()=>{syncEnviar();syncReceber()});
 setTimeout(checarVersao,4000);setInterval(checarVersao,300000);
