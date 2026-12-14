@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-14a-completo -->
+<!-- PIPOCA-VERSAO:2026-12-14b-funcionario -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -96,7 +96,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 <body>
 <div class="header">
  <div class="logo"><div class="logo-icon">🍿</div><div style="min-width:0"><h1 id="hName">Pipoca Express</h1><p id="hClock">--:--:--</p></div></div>
- <div class="hr"><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
+ <div class="hr"><button class="pbtn" id="btnFunc" onclick="abrirFunc()">👷 Sou funcionário</button><button class="pbtn" id="btnSairFunc" onclick="sairFunc()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
 </div>
 <div class="banner" id="banner"></div><div id="syncBar" style="display:none;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:14px"></div><div id="novoAlerta" onclick="fecharAlerta()" style="display:none;background:#b45309;color:#fff;text-align:center;padding:14px;font-weight:800;font-size:17px;cursor:pointer"></div>
 
@@ -236,7 +236,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14a-completo</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14b-funcionario</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -247,6 +247,11 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <div class="ig"><label>Senha atual</label><input id="oldPass" type="password" placeholder="••••"></div>
     <div class="ig"><label>Nova senha</label><input id="newPass" type="password" placeholder="••••"></div>
     <button class="btn" onclick="changePass()">🔑 Alterar senha</button>
+    <div class="title" style="margin-top:18px">👷 Funcionário</div>
+    <div class="hint">O funcionário entra pelo botão "Sou funcionário", vê todos os pedidos com valores e clica em Aceitar → Preparado/Pronto → Entregue. Ele NÃO vê Financeiro, Config, custo nem lucro. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
+    <div class="line"><span>Senha do funcionário</span><b id="funcStatus">não cadastrada</b></div>
+    <div class="ig"><label>Nova senha do funcionário</label><input id="funcPass" type="password" inputmode="numeric" placeholder="••••"></div>
+    <div class="row"><button class="btn g" onclick="removerFunc()">Remover</button><button class="btn" onclick="salvarFunc()">👷 Salvar senha do funcionário</button></div>
    </div>
   </div>
  </div>
@@ -268,6 +273,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 <div class="toast" id="toast"></div>
 <div id="confOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div id="confMsg" style="font-size:17px;margin-bottom:16px"></div><div class="row"><button class="btn g" id="confNao">Cancelar</button><button class="btn ok" id="confSim">Confirmar</button></div></div></div>
 <div id="senhaOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:17px;margin-bottom:12px">🔑 Senha</div><input id="senhaInp" type="password" inputmode="numeric" style="width:100%;margin-bottom:14px"><div class="row"><button class="btn g" id="senhaCanc">Cancelar</button><button class="btn ok" id="senhaOk">Entrar</button></div></div></div>
+<div id="funcOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:19px;font-weight:800;margin-bottom:12px">👷 Área do funcionário</div><div class="ig"><label>Seu nome</label><input id="funcNome" placeholder="Ex.: João" autocomplete="off"></div><div class="ig"><label>Senha do funcionário</label><input id="funcSenha" type="password" inputmode="numeric" placeholder="••••"></div><div class="row"><button class="btn g" onclick="fecharFunc()">Cancelar</button><button class="btn ok" onclick="entrarFunc()">Entrar</button></div></div></div>
 <div class="nav">
  <button class="active" data-s="atend" onclick="go('atend')"><span class="i">🛒</span>Atender</button>
  <button data-s="fila" onclick="go('fila')"><span class="i">📋</span>Fila<span class="bd" id="bd" style="display:none">0</span></button>
@@ -291,7 +297,7 @@ function merge(raw){const d=DEF();const s=Object.assign(d,raw||{});s.cfg=Object.
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.products)return merge(s)}catch(e){}
  try{const o=JSON.parse(localStorage.getItem('pipoca_fila_v1'));if(o&&o.products){const s=DEF();s.cfg.whats=o.phone||'';s.products=o.products.map(p=>Object.assign({cost:0},p));s.counter=o.counter||1;s.queue=(o.queue||[]).map((q,i)=>({id:i+1,n:q.n,ts:Date.now(),items:q.items.map(it=>Object.assign({cost:0},it)),sent:!!q.sent,printed:false,pay:'dinheiro',recebido:0}));s.nextId=Math.max(s.nextId,o.nextId||0,200);return s}}catch(e){}
  return DEF()}
-let S=load(),unlocked=false,per='hoje';
+let S=load(),unlocked=false,per='hoje';let modoFunc=false,funcNome='';try{modoFunc=localStorage.getItem('pipoca_modo')==='func';funcNome=localStorage.getItem('pipoca_func_nome')||''}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
@@ -397,7 +403,7 @@ function metrics(p){
  const pays={dinheiro:0,pix:0,cartao:0};os.forEach(o=>pays[o.pay||'dinheiro']+=sumItems(o.items));
  return{os,rec,cmv,cnt,fixos,extras,dps,custo,lucro,pays,live,liveRec:live?sumItems(S.cart):0}}
 function setPer(p){per=p;document.querySelectorAll('#perTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.p===p));$('dtWrap').style.display=p==='data'?'block':'none';if(p==='data'&&!$('dtFin').value){const n=new Date();$('dtFin').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}renderFin()}
-function renderBanner(){const m=metrics('hoje');$('hClock').textContent=new Date().toLocaleTimeString('pt-BR');
+function renderBanner(){if(modoFunc){$('banner').style.display='none';$('hClock').textContent=new Date().toLocaleTimeString('pt-BR');return}$('banner').style.display='';const m=metrics('hoje');$('hClock').textContent=new Date().toLocaleTimeString('pt-BR');
  $('banner').innerHTML='<span>Hoje: <b>'+brl(m.rec)+'</b></span><span>Gastos: <b>'+brl(m.custo)+'</b></span><span>Lucro: <b class="'+(m.lucro>=0?'lp':'ln')+'">'+brl(m.lucro)+'</b></span>'}
 function renderFin(){
  const m=metrics(per),falta=m.custo-m.rec,pct=m.custo>0?Math.min(m.rec/m.custo,1)*100:100;
@@ -564,7 +570,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-14a-completo';
+const PIPOCA_VERSAO='2026-12-14b-funcionario';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -616,8 +622,9 @@ const _addToQueue=addToQueue;addToQueue=function(){const nome=(($('nomeCliente')
  const o=S.editing===null?S.queue[S.queue.length-1]:null;
  if(o&&S.queue.length>=antes){o.nome=nome;o.status=o.status||'aguardando';conhecidos.add(o.id)}
  S.nomeCliente='';save();renderAll();beep()};
-const STATUS={aguardando:['⏳ Aguardando','preparando','▶️ Preparar'],preparando:['👨‍🍳 Preparando','pronto','✅ Pronto'],pronto:['🔔 Pronto','entregue','🏁 Entregue']};
+const STATUS={aguardando:['⏳ Aguardando','preparando','✅ Aceitar'],preparando:['👨‍🍳 Preparando','pronto','🔔 Preparado / Pronto'],pronto:['🔔 Pronto','entregue','🏁 Entregue']};
 function avancarStatus(id){const o=S.queue.find(x=>x.id===id);if(!o)return;const prox=(STATUS[o.status||'aguardando']||[])[1];if(!prox)return;
+ if(prox==='preparando'&&modoFunc){o.aceitoPor=funcNome||'Funcionário';o.aceitoEm=Date.now()}
  if(prox==='entregue'){o.status='entregue';o.entregueEm=Date.now();S.hist.push(o);S.queue=S.queue.filter(x=>x.id!==id);toast('🏁 Cliente '+o.n+' entregue')}else{o.status=prox;toast(STATUS[prox][0]+' — Cliente '+o.n)}
  save();renderAll()}
 function tempoFila(ts){const m=Math.floor((Date.now()-ts)/60000);return m<1?'agora':m+' min'}
@@ -626,8 +633,8 @@ const _renderFila=renderFila;renderFila=function(){_renderFila();
  /* injeta status/cronômetro/nome em cada card */
  const cards=$('queueList').querySelectorAll('.q-item');
  S.queue.forEach((o,i)=>{const card=cards[i];if(!card||card.dataset.st)return;card.dataset.st=1;const st=STATUS[o.status||'aguardando']||STATUS.aguardando;const min=(Date.now()-o.ts)/60000;const cor=min>15?'var(--danger)':min>8?'var(--accent)':'var(--success)';
- const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
- card.insertBefore(div,card.children[1]||null)})};
+ const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+(o.aceitoPor?' · ✅ '+esc(o.aceitoPor):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
+ card.insertBefore(div,card.children[1]||null);if(modoFunc){const r=card.querySelector('.row');if(r)r.style.display='none'}});if(modoFunc)$('qActions').style.display='none'};
 const _msgOrder=msgOrder;msgOrder=function(o){return _msgOrder(o).replace('*Cliente '+o.n+'*','*Cliente '+o.n+(o.nome?' — '+o.nome:'')+'*')};
 /* fechar caixa */
 async function fecharCaixa(){const m=metrics('hoje');if(!(await confirmar('Fechar o caixa de hoje? Total '+brl(m.rec)+' · Lucro '+brl(m.lucro)+'. A fila aberta vai para o histórico e a contagem recomeça.')))return;
@@ -637,8 +644,33 @@ const _renderFin=renderFin;renderFin=function(){_renderFin();const el=$('finKpis
 const _renderCfg=renderCfg;renderCfg=function(){_renderCfg();const sel=$('cSom');if(sel)sel.value=S.cfg.som===false?'0':'1';const v=$('versaoPipoca');if(v)v.textContent=PIPOCA_VERSAO};
 /* auto-atualização */
 async function checarVersao(){try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/PIPOCA-VERSAO:([^\s*]+)/);if(m&&m[1]!==PIPOCA_VERSAO&&!sessionStorage.getItem('pipoca_upd_'+m[1])){sessionStorage.setItem('pipoca_upd_'+m[1],'1');location.reload()}}catch(e){}}
+/* ===== ÁREA DO FUNCIONÁRIO ===== */
+/* modoFunc/funcNome declarados no topo */
+function sha256hex(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a))}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;var hash=sha256hex.h=sha256hex.h||[],k=sha256hex.k=sha256hex.k||[];var pc=k.length,isC={};for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0}}
+ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return sha256hex(unescape(encodeURIComponent(ascii)));words[i>>2]|=j<<((3-i)%4)*8}
+words[words.length]=(abl/mw)|0;words[words.length]=abl;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4],t=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0),t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t+t2)|0].concat(hash);hash[4]=(hash[4]+t)|0}for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0}
+for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}}return result}
+function hashSenha(t){return 'sha256:'+sha256hex('pipoca-func:'+t)}
+async function salvarFunc(){const v=$('funcPass').value.trim();if(v.length<4){toast('Senha do funcionário: mínimo 4 dígitos',1);return}S.cfg.funcHash=await hashSenha(v);$('funcPass').value='';save();renderFuncStatus();toast('👷 Senha do funcionário salva — já vale nos outros celulares')}
+async function removerFunc(){if(!(await confirmar('Remover a senha do funcionário? Ele não entra mais até você cadastrar outra.')))return;S.cfg.funcHash='';save();renderFuncStatus();toast('Senha do funcionário removida')}
+function renderFuncStatus(){const el=$('funcStatus');if(el)el.textContent=S.cfg.funcHash?'cadastrada ✅':'não cadastrada'}
+function abrirFunc(){if(!S.cfg.funcHash){toast('Senha do funcionário ainda não cadastrada. O Bruno cadastra em Config > Segurança.',1,4000);return}$('funcNome').value=funcNome;$('funcSenha').value='';$('funcOv').style.display='flex';setTimeout(()=>$(funcNome?'funcSenha':'funcNome').focus(),50)}
+function fecharFunc(){$('funcOv').style.display='none'}
+async function entrarFunc(){const nome=$('funcNome').value.trim(),senha=$('funcSenha').value;if(!senha){toast('Digite a senha do funcionário',1);return}
+ if(await hashSenha(senha)!==S.cfg.funcHash){toast('Senha do funcionário incorreta',1);return}
+ funcNome=nome;try{localStorage.setItem('pipoca_func_nome',nome);localStorage.setItem('pipoca_modo','func')}catch(e){}
+ modoFunc=true;unlocked=false;fecharFunc();aplicarModo();toast('👷 Olá'+(nome?', '+nome:'')+'! Pedidos na tela.')}
+function sairFunc(){modoFunc=false;try{localStorage.removeItem('pipoca_modo')}catch(e){}aplicarModo();go('atend');toast('Você saiu da área do funcionário')}
+function aplicarModo(){
+ $('btnFunc').style.display=modoFunc?'none':'';$('btnSairFunc').style.display=modoFunc?'':'none';
+ $('pBtn').style.display=modoFunc?'none':'';$('hdrNext').style.display=modoFunc?'none':'';
+ document.querySelectorAll('.nav button').forEach(b=>{b.style.display=(modoFunc&&b.dataset.s!=='fila')?'none':''});
+ if(modoFunc){_goOrig('fila')}
+ renderAll()}
+const _goFunc=go;go=function(s){if(modoFunc&&s!=='fila'){toast('👷 Área do funcionário: só os pedidos',1);return _goFunc('fila')}return _goFunc(s)};
+const _renderCfgFunc=renderCfg;renderCfg=function(){_renderCfgFunc();renderFuncStatus()};
 /* init */
-renderAll();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
+aplicarModo();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
 window.addEventListener('online',()=>{syncEnviar();syncReceber()});
 setTimeout(checarVersao,4000);setInterval(checarVersao,300000);
