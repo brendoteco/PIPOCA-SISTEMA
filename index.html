@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-14e-funcionario-vende -->
+<!-- PIPOCA-VERSAO:2026-12-14f-funcionarios -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -250,7 +250,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14e-funcionario-vende</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14f-funcionarios</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -261,11 +261,14 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <div class="ig"><label>Senha atual</label><input id="oldPass" type="password" placeholder="••••"></div>
     <div class="ig"><label>Nova senha</label><input id="newPass" type="password" placeholder="••••"></div>
     <button class="btn" onclick="changePass()">🔑 Alterar senha</button>
-    <div class="title" style="margin-top:18px">👷 Funcionário</div>
-    <div class="hint">O funcionário entra pela tela de abertura, em "Sou funcionário", VENDE na aba Atender (o pedido sai carimbado com o nome dele) e cuida da Fila: Aceitar → Preparado/Pronto → Entregue. Ele NÃO edita nada: sem Config, Financeiro, Estoque, preços, custo, lucro, cancelar pedido nem fechar caixa. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
-    <div class="line"><span>Senha do funcionário</span><b id="funcStatus">não cadastrada</b></div>
-    <div class="ig"><label>Nova senha do funcionário</label><input id="funcPass" type="password" inputmode="numeric" placeholder="••••"></div>
-    <div class="row"><button class="btn g" onclick="removerFunc()">Remover</button><button class="btn" onclick="salvarFunc()">👷 Salvar senha do funcionário</button></div>
+    <div class="title" style="margin-top:18px">👷 Funcionários</div>
+    <div class="hint">Cada funcionário tem <b>nome e senha próprios</b>: ele entra pela tela de abertura, em "Sou funcionário", só com a senha dele — o sistema sabe quem é, sem digitar nome. Ele VENDE na aba Atender e cuida da Fila: Aceitar → Preparado/Pronto → Entregue. Cada venda sai carimbada com quem vendeu e o dia e a hora (ex.: sábado, 13/12 às 14:32). Ele NÃO edita nada: sem Config, Financeiro, Estoque, preços, custo, lucro, cancelar pedido nem fechar caixa. As senhas valem nos outros celulares (só o código de cada uma sincroniza, nunca a senha aberta) e não podem se repetir, para saber quem é quem.</div>
+    <div id="funcList"></div>
+    <div class="ig"><label>Nome do novo funcionário</label><input id="funcNovoNome" placeholder="Ex.: Maria" autocomplete="off"></div>
+    <div class="ig"><label>Senha dele (mínimo 4 dígitos, diferente das outras)</label><input id="funcNovoSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="new-password"></div>
+    <button class="btn" onclick="cadastrarFuncionario()">👷 Cadastrar funcionário</button>
+    <div class="title" style="margin-top:18px">🛒 Vendas de hoje por funcionário</div>
+    <div id="funcResumo"></div>
    </div>
   </div>
  </div>
@@ -287,7 +290,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 <div class="toast" id="toast"></div>
 <div id="confOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div id="confMsg" style="font-size:17px;margin-bottom:16px"></div><div class="row"><button class="btn g" id="confNao">Cancelar</button><button class="btn ok" id="confSim">Confirmar</button></div></div></div>
 <div id="senhaOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:17px;margin-bottom:12px">🔑 Senha</div><input id="senhaInp" type="password" inputmode="numeric" style="width:100%;margin-bottom:14px"><div class="row"><button class="btn g" id="senhaCanc">Cancelar</button><button class="btn ok" id="senhaOk">Entrar</button></div></div></div>
-<div id="funcOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:19px;font-weight:800;margin-bottom:12px">👷 Área do funcionário</div><div class="ig"><label>Seu nome</label><input id="funcNome" placeholder="Ex.: João" autocomplete="off"></div><div class="ig"><label>Senha do funcionário</label><input id="funcSenha" type="password" inputmode="numeric" placeholder="••••"></div><div class="row"><button class="btn g" onclick="fecharFunc()">Cancelar</button><button class="btn ok" onclick="entrarFunc()">Entrar</button></div></div></div>
+<div id="funcOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:19px;font-weight:800;margin-bottom:12px">👷 Área do funcionário</div><div class="hint">Digite a <b>sua</b> senha: o sistema reconhece quem você é pelo cadastro.</div><div class="ig"><label>Sua senha de funcionário</label><input id="funcSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarFunc()"></div><div class="row"><button class="btn g" onclick="fecharFunc()">Cancelar</button><button class="btn ok" onclick="entrarFunc()">Entrar</button></div></div></div>
 <div class="lock" id="lockOv"><div class="lockbox">
  <div class="locklogo">🍿</div>
  <h2 id="lockNome">Pipoca Express</h2>
@@ -304,8 +307,8 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
  </div>
  <div class="lockform" id="lockFunc" style="display:none">
   <h3>👷 Entrar como funcionário</h3>
-  <div class="ig"><label>Seu nome</label><input id="lockFuncNome" placeholder="Ex.: João" autocomplete="off"></div>
-  <div class="ig"><label>Senha do funcionário</label><input id="lockFuncSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarFuncLock()"></div>
+  <p class="locksub">Digite a <b>sua</b> senha: o sistema reconhece quem você é pelo cadastro.</p>
+  <div class="ig"><label>Sua senha de funcionário</label><input id="lockFuncSenha" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarFuncLock()"></div>
   <div class="row"><button class="btn g" onclick="lockVoltar()">Voltar</button><button class="btn ok" onclick="entrarFuncLock()">Entrar</button></div>
  </div>
 </div></div>
@@ -605,7 +608,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-14e-funcionario-vende';
+const PIPOCA_VERSAO='2026-12-14f-funcionarios';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -905,6 +908,273 @@ function limparEntregues(){const ent=S.queue.filter(o=>o.status==='entregue');if
  S.queue=S.queue.filter(o=>o.status!=='entregue');save();return true}
 const _renderFilaVenda=renderFila;
 renderFila=function(){limparEntregues();return _renderFilaVenda()};
+
+/* ===== FUNCIONÁRIOS COM NOME E SENHA PRÓPRIOS — quem vendeu, que dia e que hora ===== */
+let funcId='';try{funcId=localStorage.getItem('pipoca_func_id')||''}catch(e){}
+const DIAS_SEMANA=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function fmtDia(ts){const d=new Date(ts);if(isNaN(d))return 'data não registrada';return DIAS_SEMANA[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function fmtDiaHora(ts){const d=new Date(ts);if(isNaN(d))return 'data não registrada';return fmtDia(ts)+' às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function novoFuncId(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+/* cadastro em S.cfg.funcionarios (sincroniza; só hash, nunca senha aberta).
+   Migração: a senha única antiga vira o primeiro cadastro "Funcionário", sem quebrar o acesso. */
+function garantirFuncionarios(){
+ if(!S.cfg)S.cfg={};
+ let mudou=false;
+ if(!Array.isArray(S.cfg.funcionarios)){S.cfg.funcionarios=[];mudou=true}
+ S.cfg.funcionarios=S.cfg.funcionarios.filter(f=>f&&typeof f==='object');
+ const vistos=new Set();
+ S.cfg.funcionarios.forEach(f=>{
+  if(!/^[A-Za-z0-9_-]+$/.test(String(f.id||''))||vistos.has(f.id)){f.id=novoFuncId();mudou=true}
+  vistos.add(f.id);
+  if(!String(f.nome||'').trim()){f.nome='Funcionário';mudou=true}
+  if(typeof f.hash!=='string')f.hash='';
+  if(f.ativo===undefined)f.ativo=true;
+ });
+ if(S.cfg.funcHash){
+  if(!S.cfg.funcionarios.some(f=>f.hash===S.cfg.funcHash))
+   S.cfg.funcionarios.push({id:novoFuncId(),nome:'Funcionário',hash:S.cfg.funcHash,ativo:true,criadoEm:Date.now(),migrado:true});
+  delete S.cfg.funcHash;mudou=true;
+ }
+ if(mudou){try{save()}catch(e){}}
+ return S.cfg.funcionarios}
+function funcionarioPorId(id){return garantirFuncionarios().find(f=>f.id===id)||null}
+function funcionarioPorSenha(senha){
+ const h=hashSenha(String(senha||'').trim());
+ return{hash:h,func:garantirFuncionarios().find(f=>f.hash===h)||null}}
+function senhaJaUsada(hash,excetoId){return garantirFuncionarios().some(f=>f.hash===hash&&f.id!==excetoId)}
+
+/* vendas de hoje por funcionário (fila + histórico; quem foi excluído continua aparecendo pelo carimbo) */
+function resumoFuncionariosHoje(){
+ const ini=dayStart(new Date()),fim=ini+864e5-1,mapa=new Map();
+ garantirFuncionarios().forEach(f=>mapa.set(f.id,{id:f.id,nome:f.nome,ativo:f.ativo!==false,cadastrado:true,qtd:0,valor:0,ultima:0}));
+ (S.hist||[]).concat(S.queue||[]).forEach(o=>{
+  if(!o||(!o.vendidoPor&&!o.vendidoPorId))return;
+  const ts=o.vendidoEm||o.ts;if(!ts||ts<ini||ts>fim)return;
+  let chave=o.vendidoPorId||'';
+  if(!mapa.has(chave)){
+   const porNome=S.cfg.funcionarios.find(f=>f.nome===o.vendidoPor);
+   chave=porNome?porNome.id:('nome:'+(o.vendidoPor||'Funcionário'));
+   if(!mapa.has(chave))mapa.set(chave,{id:chave,nome:o.vendidoPor||'Funcionário',ativo:false,cadastrado:false,qtd:0,valor:0,ultima:0});
+  }
+  const r=mapa.get(chave);r.qtd++;r.valor+=sumItems(o.items||[]);if(ts>r.ultima)r.ultima=ts;
+ });
+ return Array.from(mapa.values())}
+function renderFuncionarios(){
+ const lista=$('funcList'),resumo=$('funcResumo');if(!lista&&!resumo)return;
+ if(modoFunc){if(lista)lista.innerHTML='';if(resumo)resumo.innerHTML='';return} /* funcionário não vê cadastro nem resumo */
+ const funcs=garantirFuncionarios();
+ if(lista)lista.innerHTML=funcs.length?funcs.map(f=>
+  '<div style="border:1px solid var(--surface-light);border-radius:12px;padding:12px;margin-bottom:10px;opacity:'+(f.ativo===false?.55:1)+'">'
+  +'<div class="line"><span>👷 <b>'+esc(f.nome)+'</b></span><b style="color:'+(f.ativo===false?'var(--danger)':'var(--success)')+'">'+(f.ativo===false?'Desativado':'Ativo')+'</b></div>'
+  +'<div class="ig"><label>Nome</label><input value="'+esc(f.nome)+'" autocomplete="off" onchange="editarNomeFuncionario(\''+f.id+'\',this.value)"></div>'
+  +'<div class="ig"><label>Trocar a senha dele</label><input id="funcSenha-'+f.id+'" type="password" inputmode="numeric" placeholder="Nova senha" autocomplete="new-password"></div>'
+  +'<div class="row" style="flex-wrap:wrap"><button class="btn g sm" onclick="trocarSenhaFuncionario(\''+f.id+'\')">🔑 Trocar senha</button>'
+  +'<button class="btn g sm" onclick="alternarFuncionario(\''+f.id+'\')">'+(f.ativo===false?'▶️ Ativar':'⏸️ Desativar')+'</button>'
+  +'<button class="btn out sm" onclick="excluirFuncionario(\''+f.id+'\')">🗑️ Excluir</button></div></div>').join('')
+  :'<div class="empty">Nenhum funcionário cadastrado ainda. Cadastre nome e senha abaixo.</div>';
+ if(resumo){
+  const rs=resumoFuncionariosHoje();
+  const totQ=rs.reduce((a,r)=>a+r.qtd,0),totV=rs.reduce((a,r)=>a+r.valor,0);
+  resumo.innerHTML='<div class="small" style="margin-bottom:6px">Hoje é <b>'+fmtDia(Date.now())+'</b></div>'
+   +(rs.length?rs.map(r=>'<div class="line"><span>👷 <b>'+esc(r.nome)+'</b>'
+     +(r.cadastrado?(r.ativo?'':' <span class="small">(desativado)</span>'):' <span class="small">(sem cadastro atual)</span>')
+     +'<br><span class="small">'+r.qtd+' pedido(s) · última venda: '+(r.ultima?fmtDiaHora(r.ultima):'—')+'</span></span><b>'+brl(r.valor)+'</b></div>').join('')
+    :'<div class="empty">Nenhum funcionário cadastrado</div>')
+   +'<div class="line"><span><b>Total vendido pelos funcionários hoje</b></span><b>'+totQ+' pedido(s) · '+brl(totV)+'</b></div>';
+ }}
+async function cadastrarFuncionario(){
+ if(barrarFunc())return;
+ const nome=($('funcNovoNome').value||'').trim(),senha=($('funcNovoSenha').value||'').trim();
+ if(!nome){toast('Informe o nome do funcionário',1);$('funcNovoNome').focus();return}
+ if(senha.length<4){toast('Senha do funcionário: mínimo 4 dígitos',1);$('funcNovoSenha').focus();return}
+ const h=hashSenha(senha);
+ if(senhaJaUsada(h)){toast('⚠️ Essa senha já é de outro funcionário. Cada um precisa de uma senha diferente para saber quem vendeu.',1,4500);return}
+ garantirFuncionarios().push({id:novoFuncId(),nome:nome,hash:h,ativo:true,criadoEm:Date.now()});
+ $('funcNovoNome').value='';$('funcNovoSenha').value='';
+ save();renderFuncionarios();toast('👷 '+nome+' cadastrado — ele entra com a senha dele')}
+function editarNomeFuncionario(id,v){
+ if(barrarFunc())return;
+ const f=funcionarioPorId(id);if(!f)return;
+ const nome=String(v||'').trim();
+ if(!nome){toast('O nome não pode ficar vazio',1);renderFuncionarios();return}
+ f.nome=nome;save();renderFuncionarios();toast('👷 Nome atualizado: '+nome)}
+async function trocarSenhaFuncionario(id){
+ if(barrarFunc())return;
+ const f=funcionarioPorId(id);if(!f)return;
+ const inp=$('funcSenha-'+id),senha=(inp.value||'').trim();
+ if(senha.length<4){toast('Nova senha: mínimo 4 dígitos',1);inp.focus();return}
+ const h=hashSenha(senha);
+ if(senhaJaUsada(h,id)){toast('⚠️ Essa senha já é de outro funcionário. Cada um precisa de uma senha diferente.',1,4500);return}
+ f.hash=h;inp.value='';save();renderFuncionarios();
+ toast('🔑 Senha de '+f.nome+' trocada — a sessão dele cai e ele entra com a senha nova')}
+function alternarFuncionario(id){
+ if(barrarFunc())return;
+ const f=funcionarioPorId(id);if(!f)return;
+ f.ativo=f.ativo===false;save();renderFuncionarios();
+ toast(f.ativo?'▶️ '+f.nome+' ativado':'⏸️ '+f.nome+' desativado — ele não entra e a sessão dele cai')}
+async function excluirFuncionario(id){
+ if(barrarFunc())return;
+ const f=funcionarioPorId(id);if(!f)return;
+ if(!(await confirmar('Excluir o funcionário '+f.nome+'? Ele não entra mais. As vendas que ele já fez continuam carimbadas com o nome dele.')))return;
+ S.cfg.funcionarios=S.cfg.funcionarios.filter(x=>x.id!==id);
+ save();renderFuncionarios();toast('👷 '+f.nome+' excluído')}
+salvarFunc=function(){return cadastrarFuncionario()};
+removerFunc=function(id){return excluirFuncionario(id)};
+renderFuncStatus=function(){renderFuncionarios()};
+const _renderCfgFunc2=renderCfg;
+renderCfg=function(){_renderCfgFunc2();renderFuncionarios()};
+
+/* sessão identificada: guarda id + impressão da senha; desativar/excluir/trocar senha derruba */
+salvarSessao=function(modo,fp,id){try{
+ localStorage.setItem('pipoca_sessao',modo);localStorage.setItem('pipoca_sessao_fp',fp||'');
+ if(modo==='func'){localStorage.setItem('pipoca_modo','func');if(id){localStorage.setItem('pipoca_func_id',id);funcId=id}}
+ else{localStorage.removeItem('pipoca_modo');localStorage.removeItem('pipoca_func_id');localStorage.removeItem('pipoca_func_nome');funcId='';funcNome=''}
+}catch(e){}};
+limparSessao=function(){try{
+ localStorage.removeItem('pipoca_sessao');localStorage.removeItem('pipoca_sessao_fp');localStorage.removeItem('pipoca_modo');
+ localStorage.removeItem('pipoca_func_id');localStorage.removeItem('pipoca_func_nome');
+}catch(e){}funcId='';funcNome=''};
+lerSessao=function(){try{return{modo:localStorage.getItem('pipoca_sessao'),fp:localStorage.getItem('pipoca_sessao_fp'),id:localStorage.getItem('pipoca_func_id')||''}}catch(e){return{modo:null,fp:null,id:''}}};
+function funcionarioDaSessao(sess){
+ const funcs=garantirFuncionarios();
+ let f=sess.id?funcs.find(x=>x.id===sess.id):null;
+ if(!f&&!sess.id&&sess.fp)f=funcs.find(x=>x.hash===sess.fp); /* sessão da senha única antiga adota o cadastro migrado */
+ return(f&&f.ativo!==false&&sess.fp&&f.hash===sess.fp)?f:null}
+function ativarSessaoFunc(f){
+ modoFunc=true;unlocked=false;funcId=f.id;funcNome=f.nome;
+ salvarSessao('func',f.hash,f.id);
+ try{localStorage.setItem('pipoca_func_nome',f.nome)}catch(e){}
+ esconderBloqueio();aplicarModo();_goOrig('atend')}
+validarSessao=function(){
+ const sess=lerSessao();garantirFuncionarios();
+ if(modoFunc){
+  const f=funcionarioDaSessao(sess);
+  if(f){funcId=f.id;funcNome=f.nome;salvarSessao('func',f.hash,f.id);
+   try{localStorage.setItem('pipoca_func_nome',f.nome)}catch(e){}atualizarBotoesSair()}
+  else{modoFunc=false;unlocked=false;limparSessao();aplicarModo();
+   mostrarBloqueio('👷 Seu acesso foi desativado, excluído ou a senha foi trocada. Entre de novo com a senha atual.');
+   toast('Sessão do funcionário encerrada',1,4000)}
+  return}
+ if(bloqueado&&sess.modo==='func'){
+  const f=funcionarioDaSessao(sess);
+  if(f){ativarSessaoFunc(f);toast('👷 Olá, '+f.nome+'! Atender e Fila na tela.')}
+  else if(S.cfg.funcionarios.length)limparSessao(); /* lista vazia: aguarda a sincronização chegar */
+ }
+ if(!bloqueado&&sess.modo==='admin'&&sess.fp!==fpAdmin()){
+  unlocked=false;limparSessao();aplicarModo();mostrarBloqueio('🔑 A senha do admin foi trocada. Entre de novo.')}
+ const ln=$('lockNome');if(bloqueado&&ln)ln.textContent=S.cfg.nome||'Pipoca Express'};
+iniciarBloqueio=function(){
+ garantirFuncionarios();
+ let sess=lerSessao();
+ /* quem já era funcionário da senha única continua: adota o cadastro migrado */
+ if(!sess.modo&&modoFunc&&S.cfg.funcionarios.length===1){
+  const f=S.cfg.funcionarios[0];
+  if(f.ativo!==false){salvarSessao('func',f.hash,f.id);sess=lerSessao()}}
+ if(sess.modo==='func'){
+  const f=funcionarioDaSessao(sess);
+  if(f){ativarSessaoFunc(f);return}
+  if(!S.cfg.funcionarios.length){modoFunc=false;unlocked=false;aplicarModo();mostrarBloqueio();return} /* aguarda sincronização sem perder a sessão */
+  limparSessao()}
+ if(sess.modo==='admin'&&sess.fp===fpAdmin()){modoFunc=false;unlocked=true;aplicarModo();return}
+ if(sess.modo)limparSessao();
+ modoFunc=false;unlocked=false;aplicarModo();mostrarBloqueio()};
+const _syncReceberFunc=syncReceber;
+syncReceber=async function(){await _syncReceberFunc();garantirFuncionarios();validarSessao();
+ if(!modoFunc&&$('s-cfg').classList.contains('active'))renderFuncionarios()};
+
+/* entrada só com a senha dele — nome vem do cadastro */
+abrirFunc=function(){
+ if(!garantirFuncionarios().some(f=>f.ativo!==false)){
+  toast('Nenhum funcionário ativo cadastrado. O admin cadastra nome e senha em Config > Segurança.',1,4500);return}
+ $('funcSenha').value='';$('funcOv').style.display='flex';setTimeout(()=>$('funcSenha').focus(),50)};
+entrarFunc=async function(){
+ const senha=$('funcSenha').value.trim();
+ if(!senha){toast('Digite a sua senha de funcionário',1);return}
+ const r=funcionarioPorSenha(senha);
+ if(!r.func){toast('Senha de funcionário incorreta',1);return}
+ if(r.func.ativo===false){toast('👷 '+r.func.nome+', seu acesso está desativado. Fale com o admin.',1,4500);return}
+ funcId=r.func.id;funcNome=r.func.nome;modoFunc=true;unlocked=false;
+ salvarSessao('func',r.func.hash,r.func.id);
+ try{localStorage.setItem('pipoca_func_nome',funcNome)}catch(e){}
+ fecharFunc();esconderBloqueio();
+ S.cart=[];S.editing=null;S.pay='dinheiro';S.paid=null;S.recebido=0;S.nomeCliente='';
+ const nc=$('nomeCliente');if(nc)nc.value='';
+ save();aplicarModo();go('atend');toast('👷 Olá, '+funcNome+'! Atender e Fila na tela.')};
+lockEscolha=function(modo){
+ if(modo==='func'&&!garantirFuncionarios().some(f=>f.ativo!==false)){
+  lockErro('👷 Nenhum funcionário ativo cadastrado. O admin entra e cadastra nome e senha em Config > Segurança.');return}
+ lockErro('');$('lockEscolha').style.display='none';
+ if(modo==='admin'){$('lockAdmin').style.display='block';$('lockFunc').style.display='none';setTimeout(()=>$('lockAdminSenha').focus(),50)}
+ else{$('lockFunc').style.display='block';$('lockAdmin').style.display='none';setTimeout(()=>$('lockFuncSenha').focus(),50)}};
+entrarFuncLock=async function(){
+ const senha=$('lockFuncSenha').value.trim();
+ if(!senha){lockErro('Digite a sua senha de funcionário.');return}
+ const r=funcionarioPorSenha(senha);
+ if(!r.func){lockErro('❌ Senha de funcionário incorreta. Tente de novo.');$('lockFuncSenha').value='';$('lockFuncSenha').focus();return}
+ if(r.func.ativo===false){lockErro('👷 '+r.func.nome+', seu acesso está desativado. Fale com o admin.');$('lockFuncSenha').value='';$('lockFuncSenha').focus();return}
+ $('funcSenha').value=senha;await entrarFunc()};
+const _atualizarBotoesSairFunc=atualizarBotoesSair;
+atualizarBotoesSair=function(){_atualizarBotoesSairFunc();
+ const sf=$('btnSairFunc');if(sf)sf.textContent=modoFunc&&funcNome?'🚪 Sair ('+funcNome+')':'🚪 Sair'};
+const _aplicarModoFunc=aplicarModo;
+aplicarModo=function(){_aplicarModoFunc();
+ if(modoFunc){const l=$('funcList'),r=$('funcResumo');if(l)l.innerHTML='';if(r)r.innerHTML=''}
+ atualizarBotoesSair()};
+
+/* carimbos com dia da semana por extenso + data + hora */
+function carimboVenda(o){return o&&o.vendidoPor?'🛒 vendeu: '+o.vendidoPor+' • '+fmtDiaHora(o.vendidoEm||o.ts):''}
+function carimboAceite(o){return o&&o.aceitoPor?'✅ aceitou: '+o.aceitoPor+' • '+fmtDiaHora(o.aceitoEm||o.ts):''}
+function carimboPreparado(o){return o&&o.preparadoPor?'🔔 preparado: '+o.preparadoPor+' • '+fmtDiaHora(o.preparadoEm||o.ts):''}
+function carimboEntregue(o){return o&&o.entreguePor?'🏁 entregue: '+o.entreguePor+' • '+fmtDiaHora(o.entregueEm||o.ts):''}
+function carimbosPedido(o){return[carimboVenda(o),carimboAceite(o),carimboPreparado(o),carimboEntregue(o)].filter(Boolean)}
+const _addToQueueFunc=addToQueue;
+addToQueue=function(){
+ const antes=new Set(S.queue.map(o=>o.id));
+ _addToQueueFunc();
+ const novo=S.queue.find(o=>!antes.has(o.id));
+ if(novo&&modoFunc){novo.vendidoPor=funcNome||'Funcionário';novo.vendidoPorId=funcId||'';
+  novo.vendidoEm=novo.vendidoEm||Date.now();save();renderAll()}};
+const _avancarStatusFunc=avancarStatus;
+avancarStatus=function(id){
+ const o=S.queue.find(x=>x.id===id);if(!o)return;
+ const prox=(STATUS[o.status||'aguardando']||[])[1];if(!prox)return;
+ _avancarStatusFunc(id);
+ const alvo=S.queue.find(x=>x.id===id)||S.hist.find(x=>x.id===id);if(!alvo)return;
+ const quem=modoFunc?(funcNome||'Funcionário'):'Admin',quemId=modoFunc?(funcId||''):'admin',agora=Date.now();
+ if(prox==='preparando'){alvo.aceitoPor=quem;alvo.aceitoPorId=quemId;alvo.aceitoEm=alvo.aceitoEm||agora}
+ if(prox==='pronto'){alvo.preparadoPor=quem;alvo.preparadoPorId=quemId;alvo.preparadoEm=agora}
+ if(prox==='entregue'){alvo.entreguePor=quem;alvo.entreguePorId=quemId;alvo.entregueEm=alvo.entregueEm||agora}
+ save();renderAll()};
+const _renderFilaFunc=renderFila;
+renderFila=function(){_renderFilaFunc();
+ const cards=$('queueList').querySelectorAll('.q-item');
+ S.queue.forEach((o,i)=>{
+  const card=cards[i];if(!card)return;const div=card.children[1];if(!div)return;
+  const st=STATUS[o.status||'aguardando']||STATUS.aguardando;
+  const min=(Date.now()-o.ts)/60000,cor=min>15?'var(--danger)':min>8?'var(--accent)':'var(--success)';
+  const cs=[carimboVenda(o),carimboAceite(o),carimboPreparado(o)].filter(Boolean);
+  div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+'</span>'
+   +'<span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div>'
+   +(cs.length?'<div class="small" style="margin:2px 0">'+cs.map(esc).join('<br>')+'</div>':'')
+   +'<button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
+  if(modoFunc){const r=card.querySelector('.row');if(r)r.style.display='none'}});
+ if(modoFunc)$('qActions').style.display='none'};
+const _renderFinFunc=renderFin;
+renderFin=function(){_renderFinFunc();if(modoFunc)return;
+ const vs=metrics(per).os.slice().sort((a,b)=>b.ts-a.ts),linhas=$('vList').children;
+ vs.forEach((o,i)=>{
+  const linha=linhas[i];if(!linha||linha.querySelector('.func-carimbo'))return;
+  const cs=carimbosPedido(o);if(!cs.length)return;
+  const d=document.createElement('div');d.className='small func-carimbo';d.innerHTML=cs.map(esc).join('<br>');
+  (linha.querySelector('span')||linha).appendChild(d)})};
+const _msgOrderFunc=msgOrder;
+msgOrder=function(o){
+ let t=_msgOrderFunc(o).replace(/\n👷 Vendido por [^\n]*/,'');
+ const cs=carimbosPedido(o);
+ if(cs.length)t+='\n'+cs.join('\n');
+ return t};
+garantirFuncionarios();
+
 /* init */
 iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
