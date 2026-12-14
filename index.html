@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-14c-bloqueio -->
+<!-- PIPOCA-VERSAO:2026-12-14d-pipoca-bebida -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -226,7 +226,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
   <div class="tc" id="tc-prod">
    <div class="card">
     <div class="title">Produtos e preços</div>
-    <div class="hint">Custo = quanto você gasta para fazer/comprar 1 unidade. Ele entra no CMV e no lucro real.</div>
+    <div class="hint">Custo = quanto você gasta para fazer/comprar 1 unidade. Ele entra no CMV e no lucro real. A categoria (🍿 Pipoca / 🥤 Bebida / Outros) separa quantidade, valor e lucro no Financeiro.</div>
     <div class="lbl"><span>Nome</span><span>Venda R$</span><span>Custo R$</span><span></span></div>
     <div id="prodEdit"></div>
     <button class="btn g" onclick="addProduct()">+ Novo produto</button>
@@ -250,7 +250,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14c-bloqueio</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14d-pipoca-bebida</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -326,7 +326,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const KEY='pipoca_pdv_v2';
 const DEF=()=>({cfg:{nome:'Pipoca Express',tel:'',end:'',whats:'',largura:32,senha:'0531',autoPrint:false,dias:20,estMin:5,pixKey:'carla_33kk@hotmail.com',pixBanco:'Nubank',pixNome:'Pipoca Express',pixCidade:'Brasilia',pixQR:true},
  fixos:[{id:1,nome:'Aluguel',valor:0},{id:2,nome:'Funcionário(s)',valor:0},{id:3,nome:'Luz / Energia',valor:0},{id:4,nome:'Água',valor:0},{id:5,nome:'Internet',valor:0}],
- products:[{id:1,name:'Pipoca 10',price:10,cost:2.5},{id:2,name:'Pipoca 15',price:15,cost:3.5},{id:3,name:'Refri',price:6,cost:3.5},{id:4,name:'Suco',price:5,cost:2},{id:5,name:'Coca',price:6,cost:3.5}],
+ products:[{id:1,name:'Pipoca 10',price:10,cost:2.5,cat:'pipoca'},{id:2,name:'Pipoca 15',price:15,cost:3.5,cat:'pipoca'},{id:3,name:'Refri',price:6,cost:3.5,cat:'bebida'},{id:4,name:'Suco',price:5,cost:2,cat:'bebida'},{id:5,name:'Coca',price:6,cost:3.5,cat:'bebida'}],
  queue:[],hist:[],despesas:[],counter:1,cart:[],editing:null,pay:'dinheiro',paid:null,recebido:0,nextId:100,lastBackup:null});
 function merge(raw){const d=DEF();const s=Object.assign(d,raw||{});s.cfg=Object.assign(DEF().cfg,(raw&&raw.cfg)||{});return s}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.products)return merge(s)}catch(e){}
@@ -605,7 +605,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-14c-bloqueio';
+const PIPOCA_VERSAO='2026-12-14d-pipoca-bebida';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -749,6 +749,113 @@ function iniciarBloqueio(){let sess=lerSessao();
  /* funcionário aguardando a senha chegar pela sincronização: fica no bloqueio sem perder a sessão */
  if(!(sess.modo==='func'&&!S.cfg.funcHash))limparSessao();
  modoFunc=false;unlocked=false;aplicarModo();mostrarBloqueio()}
+
+/* ===== PIPOCA x BEBIDA — categoria, quantidade e lucro separados ===== */
+const CATS={pipoca:'🍿 Pipoca',bebida:'🥤 Bebida',outros:'📦 Outros'};
+function classificarNome(nome){
+ const n=String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(n.includes('pipoca'))return 'pipoca';
+ const bebidas=['refrigerante','refri','suco','agua','mineral','cerveja','coca','guarana','fanta','sprite','pepsi','soda','energetico','red bull','monster','gatorade','isotonico','cha','cafe','leite','achocolatado','toddy','nescau','vitamina','milk','shake','tubaina','dolly','kuat','schin','brahma','skol','heineken','corona','budweiser','long neck','vinho','caipirinha','drink','bebida'];
+ if(bebidas.some(b=>n.includes(b)))return 'bebida';
+ return 'outros'}
+function garantirCats(){(S.products||[]).forEach(p=>{if(!CATS[p.cat])p.cat=classificarNome(p.name)})}
+garantirCats();
+/* produto novo escolhe a categoria no formulário (padrão: pipoca) */
+addProduct=function(){S.products.push({id:S.nextId++,name:'Novo produto',price:0,cost:0,ativo:true,emoji:'🍿',cat:'pipoca'});save();renderProdEdit();renderAtend();toast('Produto novo: preencha preço, custo e categoria')};
+const _updProdCat=updProd;
+updProd=function(id,f,v){
+ if(f==='cat'){const p=S.products.find(x=>x.id===id);if(p&&CATS[v]){p.cat=v;p.catManual=true;
+   if(['🍿','🥤','📦'].includes(p.emoji||'🍿'))p.emoji=v==='bebida'?'🥤':v==='outros'?'📦':'🍿';
+   save();renderProdEdit();renderAtend();if($('s-fin').classList.contains('active'))renderFin()}return}
+ _updProdCat(id,f,v);
+ if(f==='name'){const p=S.products.find(x=>x.id===id);if(p&&!p.catManual){p.cat=classificarNome(p.name);save();renderProdEdit()}}};
+renderProdEdit=function(){garantirCats();$('prodEdit').innerHTML=S.products.map(p=>{const mg=margem(p);
+ const opts=Object.keys(CATS).map(c=>'<option value="'+c+'"'+(p.cat===c?' selected':'')+'>'+CATS[c]+'</option>').join('');
+ return '<div class="pedit" style="opacity:'+(p.ativo===false?.45:1)+'"><input value="'+esc(p.name)+'" onchange="updProd('+p.id+',\'name\',this.value)"><input value="'+p.price+'" inputmode="decimal" onchange="updProd('+p.id+',\'price\',this.value)"><input value="'+(p.cost||0)+'" inputmode="decimal" onchange="updProd('+p.id+',\'cost\',this.value)"><button onclick="delProd('+p.id+')">×</button></div>'
+ +'<div class="small" style="margin:-4px 0 8px">Categoria: <select style="width:auto;padding:4px 8px;font-size:12px" onchange="updProd('+p.id+',\'cat\',this.value)">'+opts+'</select>'
+ +' · Lucro <b style="color:'+(mg.lucro>=0?'var(--success)':'var(--danger)')+'">'+brl(mg.lucro)+'</b> ('+mg.margem+'%)'
+ +' · <a style="cursor:pointer;color:var(--accent)" onclick="toggleAtivo('+p.id+')">'+(p.ativo===false?'▶️ Ativar':'⏸️ Desativar')+'</a>'
+ +' · Emoji/foto: <input value="'+esc(p.emoji||'🍿')+'" style="width:52px" onchange="updProd('+p.id+',\'emoji\',this.value)"></div>'}).join('')};
+/* carimba a categoria no item vendido (não muda se o produto mudar depois) */
+const _incCat=inc;
+inc=function(id){_incCat(id);const p=S.products.find(x=>x.id===id),i=S.cart.find(x=>x.id===id);
+ if(p&&i){garantirCats();i.cat=p.cat;save()}};
+function catDoItem(it){
+ if(it&&CATS[it.cat])return it.cat;
+ const p=(S.products||[]).find(x=>x.id===(it&&it.id));
+ if(p){if(!CATS[p.cat])p.cat=classificarNome(p.name);return p.cat}
+ return classificarNome(it&&it.name)}
+function custoDoItem(it){
+ if(it&&Number(it.cost)>0)return{custo:Number(it.cost),semCusto:false};
+ const p=(S.products||[]).find(x=>x.id===(it&&it.id));
+ if(p&&Number(p.cost)>0)return{custo:Number(p.cost),semCusto:false};
+ return{custo:0,semCusto:true}}
+function calcCats(m){
+ garantirCats();
+ const cats={pipoca:{qtd:0,valor:0,custo:0,lucro:0},bebida:{qtd:0,valor:0,custo:0,lucro:0},outros:{qtd:0,valor:0,custo:0,lucro:0}};
+ let semCusto=0;
+ const soma=its=>(its||[]).forEach(it=>{const q=Number(it.qty)||0;if(!q)return;
+   const c=cats[catDoItem(it)],cu=custoDoItem(it);
+   c.qtd+=q;c.valor+=(Number(it.price)||0)*q;c.custo+=cu.custo*q;
+   if(cu.semCusto)semCusto+=q});
+ (m.os||[]).forEach(o=>soma(o.items));
+ if(m.live)soma(S.cart);
+ Object.values(cats).forEach(c=>c.lucro=c.valor-c.custo);
+ const total={qtd:cats.pipoca.qtd+cats.bebida.qtd+cats.outros.qtd,
+   valor:cats.pipoca.valor+cats.bebida.valor+cats.outros.valor,
+   custo:cats.pipoca.custo+cats.bebida.custo+cats.outros.custo,
+   lucro:cats.pipoca.lucro+cats.bebida.lucro+cats.outros.lucro};
+ return{cats,total,semCusto}}
+const _metricsCat=metrics;
+metrics=function(p){const m=_metricsCat(p);const r=calcCats(m);m.cats=r.cats;m.catsTotal=r.total;m.semCusto=r.semCusto;return m};
+function cardCat(cat,c){
+ return '<div class="kpi" style="padding:14px"><span style="font-size:15px;font-weight:800;color:var(--text)">'+CATS[cat]+'</span>'
+ +'<div class="line"><span>Quantidade vendida</span><b>'+c.qtd+' un.</b></div>'
+ +'<div class="line"><span>Valor vendido</span><b>'+brl(c.valor)+'</b></div>'
+ +'<div class="line"><span>Custo</span><b>'+brl(c.custo)+'</b></div>'
+ +'<div class="line" style="border-bottom:none"><span><b>Lucro</b></span><b style="font-size:18px;color:'+(c.lucro>=0?'var(--success)':'var(--danger)')+'">'+brl(c.lucro)+'</b></div></div>'}
+const _renderFinCat=renderFin;
+renderFin=function(){_renderFinCat();
+ if(modoFunc)return; /* funcionário não vê financeiro nem lucro */
+ const el=$('finKpis');if(!el||$('catCards'))return;
+ const m=metrics(per),c=m.cats,t=m.catsTotal;
+ const d=document.createElement('div');d.id='catCards';
+ d.innerHTML='<div class="kpis" style="margin-top:4px">'+cardCat('pipoca',c.pipoca)+cardCat('bebida',c.bebida)
+ +(c.outros.qtd>0||c.outros.valor!==0?'<div style="grid-column:1/-1">'+cardCat('outros',c.outros)+'</div>':'')
+ +'</div>'
+ +'<div class="card" style="margin-bottom:12px"><div class="line"><span>🍿 Pipoca + 🥤 Bebida'+(c.outros.qtd>0?' + 📦 Outros':'')+'</span><b>'+t.qtd+' un. · '+brl(t.valor)+'</b></div>'
+ +'<div class="line" style="border-bottom:none"><span>Lucro dos itens <span class="small">(antes dos custos fixos e despesas)</span></span><b style="color:'+(t.lucro>=0?'var(--success)':'var(--danger)')+'">'+brl(t.lucro)+'</b></div>'
+ +(m.semCusto>0?'<div class="small" style="color:var(--accent);margin-top:6px">⚠️ '+m.semCusto+' item(ns) vendido(s) sem custo cadastrado — o lucro acima pode estar maior que o real. Cadastre o custo em Config &gt; Produtos.</div>':'')
+ +'</div>';
+ const btn=$('btnFecharCaixa');
+ if(btn&&btn.parentNode&&btn.parentNode.parentNode===el)el.insertBefore(d,btn.parentNode);
+ else el.appendChild(d)};
+/* relatórios com pipoca x bebida */
+sendReportWA=function(){const m=metrics(per);
+ const nm={hoje:'Hoje',semana:'Últimos 7 dias',mes:'Mês',data:'Data'}[per];
+ const [a]=range(per);const lab=per==='data'?' ('+ddmm(a)+')':'';
+ let t='📊 *RELATÓRIO - '+S.cfg.nome+'*\n'+nm+lab+' · gerado '+ddmm(Date.now())+' '+hhmm(Date.now())+'\n\n';
+ t+='🧾 Pedidos: *'+m.cnt+'*\n💰 Receita: *'+brl(m.rec)+'*\n📦 CMV: '+brl(m.cmv)+'\n🏠 Custos fixos: '+brl(m.fixos)+'\n💸 Despesas: '+brl(m.extras)+'\n';
+ const linhaCat=cat=>{const c=m.cats[cat];return CATS[cat]+': *'+c.qtd+' un.* · vendido '+brl(c.valor)+' · custo '+brl(c.custo)+' · lucro *'+brl(c.lucro)+'*\n'};
+ t+='\n'+linhaCat('pipoca')+linhaCat('bebida');
+ if(m.cats.outros.qtd>0||m.cats.outros.valor!==0)t+=linhaCat('outros');
+ if(m.semCusto>0)t+='⚠️ '+m.semCusto+' item(ns) sem custo cadastrado\n';
+ t+='\n'+(m.lucro>=0?'✅':'🔻')+' *LUCRO REAL: '+brl(m.lucro)+'*\n';
+ t+='\n💵 Dinheiro: '+brl(m.pays.dinheiro)+'\n🟢 Pix: '+brl(m.pays.pix)+'\n💳 Cartão: '+brl(m.pays.cartao);
+ if(m.dps.length)t+='\n\n*Despesas:*\n'+m.dps.map(d=>'- '+d.nome+': '+brl(d.valor)).join('\n');
+ openWA(t)};
+printReport=async function(){const m=metrics(per),W=S.cfg.largura||32,L='-'.repeat(W)+'\n',nm={hoje:'HOJE',semana:'ULTIMOS 7 DIAS',mes:'MES',data:'DATA'}[per];
+ let r=head()+'\x1B\x61\x00\x1B\x45\x01RELATORIO - '+nm+'\x1B\x45\x00\n'+ddmm(Date.now())+' '+hhmm(Date.now())+'\n'+L;
+ r+=cols('Pedidos',String(m.cnt),W)+cols('Receita',brl(m.rec),W)+cols('CMV',brl(m.cmv),W)+cols('Custos fixos',brl(m.fixos),W)+cols('Despesas',brl(m.extras),W)+L;
+ const blocoCat=(rotulo,cat)=>{const c=m.cats[cat];return cols(rotulo+' qtd',c.qtd+' un.',W)+cols(rotulo+' vendido',brl(c.valor),W)+cols(rotulo+' custo',brl(c.custo),W)+cols(rotulo+' lucro',brl(c.lucro),W)};
+ r+=blocoCat('Pipoca','pipoca')+blocoCat('Bebida','bebida');
+ if(m.cats.outros.qtd>0||m.cats.outros.valor!==0)r+=blocoCat('Outros','outros');
+ if(m.semCusto>0)r+=wrap('ATENCAO: '+m.semCusto+' item(ns) sem custo cadastrado',W)+'\n';
+ r+=L+'\x1B\x45\x01'+cols('LUCRO REAL',brl(m.lucro),W)+'\x1B\x45\x00'+L+cols('Dinheiro',brl(m.pays.dinheiro),W)+cols('Pix',brl(m.pays.pix),W)+cols('Cartao',brl(m.pays.cartao),W);
+ if(await safePrint(r+FOOT))toast('🖨️ Relatório impresso!')};
+/* categoria que chega pela sincronização já entra classificada */
+const _syncReceberCat=syncReceber;
+syncReceber=async function(){await _syncReceberCat();garantirCats()};
 /* init */
 iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
