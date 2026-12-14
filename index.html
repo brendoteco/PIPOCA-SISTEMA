@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- PIPOCA-VERSAO:2026-12-14a-completo -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -97,7 +98,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
  <div class="logo"><div class="logo-icon">🍿</div><div style="min-width:0"><h1 id="hName">Pipoca Express</h1><p id="hClock">--:--:--</p></div></div>
  <div class="hr"><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
 </div>
-<div class="banner" id="banner"></div>
+<div class="banner" id="banner"></div><div id="syncBar" style="display:none;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:14px"></div><div id="novoAlerta" onclick="fecharAlerta()" style="display:none;background:#b45309;color:#fff;text-align:center;padding:14px;font-weight:800;font-size:17px;cursor:pointer"></div>
 
 <div class="main">
  <!-- ATENDER -->
@@ -105,7 +106,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
   <div id="estAlert"></div>
   <div class="card">
    <div class="title"><span id="atTitle">Atendendo</span><span class="tag" id="atTag">Cliente 1</span></div>
-   <div class="grid" id="prodGrid"></div>
+   <div class="ig"><label>Nome do cliente (opcional)</label><input id="nomeCliente" placeholder="Ex.: Maria" oninput="S.nomeCliente=this.value"></div><div class="grid" id="prodGrid"></div>
   </div>
   <div class="card">
    <div class="title">Pedido atual</div>
@@ -235,14 +236,14 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV v1.0</span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14a-completo</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
   <div class="tc" id="tc-seg">
    <div class="card">
     <div class="title">Segurança</div>
-    <div class="hint">A senha protege as abas Financeiro e Config. Padrão: 0531.</div>
+    <div class="ig"><label>Som de pedido novo</label><select id="cSom" onchange="S.cfg.som=this.value==='1';save()"><option value="1">Ligado</option><option value="0">Desligado</option></select></div><div class="hint">Sincronização: produtos, config, fila e vendas iguais nos outros celulares. Bluetooth da impressora e login são de cada aparelho. Estreia: abra primeiro no celular principal.</div><div class="hint">A senha protege as abas Financeiro e Config. Padrão: 0531.</div>
     <div class="ig"><label>Senha atual</label><input id="oldPass" type="password" placeholder="••••"></div>
     <div class="ig"><label>Nova senha</label><input id="newPass" type="password" placeholder="••••"></div>
     <button class="btn" onclick="changePass()">🔑 Alterar senha</button>
@@ -265,6 +266,8 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 </div>
 <div class="ov" id="ov">Imprimindo...</div>
 <div class="toast" id="toast"></div>
+<div id="confOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div id="confMsg" style="font-size:17px;margin-bottom:16px"></div><div class="row"><button class="btn g" id="confNao">Cancelar</button><button class="btn ok" id="confSim">Confirmar</button></div></div></div>
+<div id="senhaOv" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card,#222);border-radius:14px;padding:20px;max-width:420px;width:100%"><div style="font-size:17px;margin-bottom:12px">🔑 Senha</div><input id="senhaInp" type="password" inputmode="numeric" style="width:100%;margin-bottom:14px"><div class="row"><button class="btn g" id="senhaCanc">Cancelar</button><button class="btn ok" id="senhaOk">Entrar</button></div></div></div>
 <div class="nav">
  <button class="active" data-s="atend" onclick="go('atend')"><span class="i">🛒</span>Atender</button>
  <button data-s="fila" onclick="go('fila')"><span class="i">📋</span>Fila<span class="bd" id="bd" style="display:none">0</span></button>
@@ -558,6 +561,87 @@ async function printReport(){const m=metrics(per),W=S.cfg.largura||32,L='-'.repe
 
 /* ---------- INIT ---------- */
 renderAll();pStatus();setInterval(renderBanner,1000);
+
+
+/* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
+const PIPOCA_VERSAO='2026-12-14a-completo';
+S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
+S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
+S.queue.forEach(o=>{o.status=o.status||'aguardando'});
+const _saveOrig=save;let syncPend=false,syncBusy=false,ultimoSync=0,conhecidos=new Set(S.queue.map(o=>o.id));
+const DEV=localStorage.getItem('pipoca_dev')||(()=>{const d='d'+Math.random().toString(36).slice(2,9);try{localStorage.setItem('pipoca_dev',d)}catch(e){}return d})();
+const FB='https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/pipoca/estado.json';
+function estadoNuvem(){const c=JSON.parse(JSON.stringify(S));delete c.cart;delete c.editing;delete c.pay;delete c.paid;delete c.recebido;delete c.nomeCliente;if(c.cfg)delete c.cfg.senha;c._dev=DEV;c._ts=Date.now();return c}
+function syncBanner(msg,err){let b=$('syncBar');if(!b)return;b.style.display=msg?'block':'none';b.textContent=msg||'';b.style.background=err?'#7f1d1d':'#14532d'}
+async function syncEnviar(){if(syncBusy)return;syncBusy=true;try{const r=await fetch(FB,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(estadoNuvem())});if(!r.ok)throw new Error(r.status);syncPend=false;ultimoSync=Date.now();syncBanner('☁️ Sincronizado com os outros celulares')}catch(e){syncPend=true;syncBanner(navigator.onLine?'⚠️ Não consegui sincronizar agora — vou tentar de novo sozinho. Não apague nada.':'⚠️ Sem internet — salvo neste celular, sincroniza quando voltar.',1)}finally{syncBusy=false}}
+let syncTimer=null;function syncAgendar(){clearTimeout(syncTimer);syncTimer=setTimeout(syncEnviar,1200)}
+save=function(){_saveOrig();syncAgendar()};
+async function syncReceber(){try{const r=await fetch(FB+'?cb='+Date.now());if(!r.ok)return;const c=await r.json();
+ if(!c){syncEnviar();return} // nuvem vazia: estreia pelo celular principal sobe o que tem
+ if(c._dev===DEV||(c._ts||0)<=ultimoSync)return;
+ if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return; // não apaga digitação
+ const senhaLocal=S.cfg.senha,cartLocal=S.cart,nomeLocal=S.nomeCliente;
+ const novos=(c.queue||[]).filter(o=>!conhecidos.has(o.id));
+ S=merge(c);S.cfg.senha=senhaLocal;S.cart=cartLocal||[];S.nomeCliente=nomeLocal||'';S.editing=null;S.pay='dinheiro';S.paid=null;S.recebido=0;
+ S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});S.queue.forEach(o=>{o.status=o.status||'aguardando'});
+ ultimoSync=c._ts||Date.now();_saveOrig();renderAll();if($('s-cfg').classList.contains('active'))renderCfg();
+ if(novos.length){alertaPedido(novos.length)}else syncBanner('☁️ Atualizado pelo outro celular');
+ conhecidos=new Set(S.queue.map(o=>o.id));
+}catch(e){/* leitura falhou: segue local, banner do envio avisa */}}
+function beep(){if(S.cfg.som===false)return;try{const ctx=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());[880,1174].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.18,ctx.currentTime+i*.18);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.16)})}catch(e){}}
+function alertaPedido(n){beep();let b=$('novoAlerta');b.style.display='block';b.textContent='🔔 '+(n>1?n+' pedidos novos':'Pedido novo')+' na fila! Toque para ver.'}
+function fecharAlerta(){ $('novoAlerta').style.display='none';go('fila')}
+/* confirmação na própria tela */
+function confirmar(msg){return new Promise(res=>{const m=$('confOv');$('confMsg').textContent=msg;m.style.display='flex';$('confSim').onclick=()=>{m.style.display='none';res(true)};$('confNao').onclick=()=>{m.style.display='none';res(false)}})}
+function pedirSenha(){return new Promise(res=>{const m=$('senhaOv');$('senhaInp').value='';m.style.display='flex';setTimeout(()=>$('senhaInp').focus(),50);$('senhaOk').onclick=()=>{m.style.display='none';res($('senhaInp').value)};$('senhaCanc').onclick=()=>{m.style.display='none';res(null)}})}
+const _goOrig=go;go=async function(s){if((s==='fin'||s==='cfg')&&!unlocked){const p=await pedirSenha();if(p===null)return;if(p!==S.cfg.senha){toast('Senha incorreta',1);return}unlocked=true}_goOrig(s)};
+editOrder=async function(id){const i=S.queue.findIndex(x=>x.id===id);if(i<0)return;if(S.cart.length&&S.editing===null&&!(await confirmar('Há um pedido em andamento. Descartar e editar este?')))return;const o=S.queue[i];S.editing=i;S.cart=JSON.parse(JSON.stringify(o.items));S.pay=o.pay||'dinheiro';S.paid=o.paid||null;S.recebido=o.recebido||0;S.nomeCliente=o.nome||'';save();renderAll();go('atend')};
+delOrder=async function(id){const i=S.queue.findIndex(x=>x.id===id);if(i<0||!(await confirmar('Cancelar Cliente '+S.queue[i].n+'? A venda sai do financeiro.')))return;stockApply(S.queue[i].items,-1);S.queue.splice(i,1);if(S.editing===i){S.editing=null;S.cart=[]}else if(S.editing!==null&&S.editing>i)S.editing--;save();renderAll()};
+resetQueue=async function(){if(!(await confirmar('Reiniciar a fila? A contagem volta para Cliente 1. As vendas ficam salvas no financeiro.')))return;S.hist=S.hist.concat(S.queue);S.queue=[];S.cart=[];S.editing=null;S.counter=1;S.pay='dinheiro';S.paid=null;S.recebido=0;save();renderAll();toast('Fila reiniciada');go('atend')};
+delProd=async function(id){const p=S.products.find(x=>x.id===id);if(!p||!(await confirmar('Excluir "'+p.name+'"?')))return;S.products=S.products.filter(x=>x.id!==id);save();renderProdEdit();renderAtend()};
+clearAll=async function(){if(!(await confirmar('Apagar TODOS os dados (vendas, produtos, configurações)?')))return;if(!(await confirmar('Tem certeza? Não dá para desfazer. Exporte um backup antes se precisar.')))return;S=DEF();unlocked=false;save();renderAll();go('atend');toast('Dados apagados')};
+importData=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);const st=d.state||d;if(!st.products)throw 0;if(!(await confirmar('Substituir os dados atuais pelo backup?')))return;S=merge(st);save();renderAll();renderCfg();toast('Backup importado')}catch(e){toast('Arquivo inválido',1)}inp.value=''};r.readAsText(f)};
+/* produtos: ativo, foto/emoji, margem */
+addProduct=function(){S.products.push({id:S.nextId++,name:'Novo produto',price:0,cost:0,ativo:true,emoji:'🍿'});save();renderProdEdit();renderAtend();toast('Produto novo: preencha preço e custo')};
+function margem(p){const l=(p.price||0)-(p.cost||0),m=p.price>0?Math.round(l/p.price*100):0;return{lucro:l,margem:m}}
+renderProdEdit=function(){$('prodEdit').innerHTML=S.products.map(p=>{const mg=margem(p);return '<div class="pedit" style="opacity:'+(p.ativo===false?.45:1)+'"><input value="'+esc(p.name)+'" onchange="updProd('+p.id+',\'name\',this.value)"><input value="'+p.price+'" inputmode="decimal" onchange="updProd('+p.id+',\'price\',this.value)"><input value="'+(p.cost||0)+'" inputmode="decimal" onchange="updProd('+p.id+',\'cost\',this.value)"><button onclick="delProd('+p.id+')">×</button></div><div class="small" style="margin:-4px 0 8px">Lucro <b style="color:'+(mg.lucro>=0?'var(--success)':'var(--danger)')+'">'+brl(mg.lucro)+'</b> ('+mg.margem+'%) · <a style="cursor:pointer;color:var(--accent)" onclick="toggleAtivo('+p.id+')">'+(p.ativo===false?'▶️ Ativar':'⏸️ Desativar')+'</a> · Emoji/foto: <input value="'+esc(p.emoji||'🍿')+'" style="width:52px" onchange="updProd('+p.id+',\'emoji\',this.value)"></div>'}).join('')};
+function toggleAtivo(id){const p=S.products.find(x=>x.id===id);if(!p)return;p.ativo=p.ativo===false;save();renderProdEdit();renderAtend()}
+const _updProd=updProd;updProd=function(id,f,v){if(f==='emoji'){const p=S.products.find(x=>x.id===id);if(p){p.emoji=v.trim()||'🍿';save();renderAtend()}return}_updProd(id,f,v);renderProdEdit()};
+const _renderAtend=renderAtend;renderAtend=function(){_renderAtend();const g=$('prodGrid');const ativos=S.products.filter(p=>p.ativo!==false);
+ g.innerHTML=ativos.map(p=>{const q=qtyOf(p.id);const st=stkState(p);const foto=p.emoji&&/^https?:/.test(p.emoji)?'<img src="'+esc(p.emoji)+'" style="width:100%;height:52px;object-fit:cover;border-radius:8px">':'<div style="font-size:26px">'+esc(p.emoji||'🍿')+'</div>';
+ return '<div class="prod'+(q?' on':'')+(st==='low'||st==='out'?' '+st:'')+'" onclick="inc('+p.id+')">'+(q?'<button class="minus" onclick="dec('+p.id+',event)">−</button><span class="q">'+q+'</span>':'')+foto+'<div class="nm">'+esc(p.name)+'</div><div class="pr">'+brl(p.price)+'</div>'+(st==='off'?'':'<div class="stk '+st+'">'+(st==='out'?'🔴 ACABOU':st==='low'?'⚠️ Restam '+p.stock:p.stock+' un.')+'</div>')+'</div>'}).join('')||'<div class="empty">Nenhum produto ativo — ative em Config > Produtos</div>';
+ const nc=$('nomeCliente');if(nc&&document.activeElement!==nc&&S.nomeCliente)nc.value=S.nomeCliente};
+/* pedido: nome, status, cronômetro */
+const _addToQueue=addToQueue;addToQueue=function(){const nome=(($('nomeCliente')||{}).value||'').trim();const antes=S.queue.length;_addToQueue();
+ const o=S.editing===null?S.queue[S.queue.length-1]:null;
+ if(o&&S.queue.length>=antes){o.nome=nome;o.status=o.status||'aguardando';conhecidos.add(o.id)}
+ S.nomeCliente='';save();renderAll();beep()};
+const STATUS={aguardando:['⏳ Aguardando','preparando','▶️ Preparar'],preparando:['👨‍🍳 Preparando','pronto','✅ Pronto'],pronto:['🔔 Pronto','entregue','🏁 Entregue']};
+function avancarStatus(id){const o=S.queue.find(x=>x.id===id);if(!o)return;const prox=(STATUS[o.status||'aguardando']||[])[1];if(!prox)return;
+ if(prox==='entregue'){o.status='entregue';o.entregueEm=Date.now();S.hist.push(o);S.queue=S.queue.filter(x=>x.id!==id);toast('🏁 Cliente '+o.n+' entregue')}else{o.status=prox;toast(STATUS[prox][0]+' — Cliente '+o.n)}
+ save();renderAll()}
+function tempoFila(ts){const m=Math.floor((Date.now()-ts)/60000);return m<1?'agora':m+' min'}
+const _renderFila=renderFila;renderFila=function(){_renderFila();
+ S.queue.forEach(o=>{const cards=$('queueList').children;});
+ /* injeta status/cronômetro/nome em cada card */
+ const cards=$('queueList').querySelectorAll('.q-item');
+ S.queue.forEach((o,i)=>{const card=cards[i];if(!card||card.dataset.st)return;card.dataset.st=1;const st=STATUS[o.status||'aguardando']||STATUS.aguardando;const min=(Date.now()-o.ts)/60000;const cor=min>15?'var(--danger)':min>8?'var(--accent)':'var(--success)';
+ const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
+ card.insertBefore(div,card.children[1]||null)})};
+const _msgOrder=msgOrder;msgOrder=function(o){return _msgOrder(o).replace('*Cliente '+o.n+'*','*Cliente '+o.n+(o.nome?' — '+o.nome:'')+'*')};
+/* fechar caixa */
+async function fecharCaixa(){const m=metrics('hoje');if(!(await confirmar('Fechar o caixa de hoje? Total '+brl(m.rec)+' · Lucro '+brl(m.lucro)+'. A fila aberta vai para o histórico e a contagem recomeça.')))return;
+ S.fechamentos.push({ts:Date.now(),rec:m.rec,lucro:m.lucro,cnt:m.cnt,pays:m.pays});S.hist=S.hist.concat(S.queue);S.queue=[];S.counter=1;save();renderAll();renderFin();toast('💰 Caixa fechado: '+brl(m.rec))}
+const _renderFin=renderFin;renderFin=function(){_renderFin();const el=$('finKpis');if(el&&!$('btnFecharCaixa')){const d=document.createElement('div');d.innerHTML='<button class="btn ok" id="btnFecharCaixa" onclick="fecharCaixa()" style="margin:8px 0">💰 Fechar caixa de hoje</button>'+(S.fechamentos.length?'<div class="small">Último fechamento: '+new Date(S.fechamentos[S.fechamentos.length-1].ts).toLocaleString('pt-BR')+' · '+brl(S.fechamentos[S.fechamentos.length-1].rec)+'</div>':'');el.appendChild(d)}};
+/* config som */
+const _renderCfg=renderCfg;renderCfg=function(){_renderCfg();const sel=$('cSom');if(sel)sel.value=S.cfg.som===false?'0':'1';const v=$('versaoPipoca');if(v)v.textContent=PIPOCA_VERSAO};
+/* auto-atualização */
+async function checarVersao(){try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/PIPOCA-VERSAO:([^\s*]+)/);if(m&&m[1]!==PIPOCA_VERSAO&&!sessionStorage.getItem('pipoca_upd_'+m[1])){sessionStorage.setItem('pipoca_upd_'+m[1],'1');location.reload()}}catch(e){}}
+/* init */
+renderAll();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
+setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
+window.addEventListener('online',()=>{syncEnviar();syncReceber()});
+setTimeout(checarVersao,4000);setInterval(checarVersao,300000);
 </script>
 </body>
 </html>
