@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-14d-pipoca-bebida -->
+<!-- PIPOCA-VERSAO:2026-12-14e-funcionario-vende -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -250,7 +250,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14d-pipoca-bebida</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-14e-funcionario-vende</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -262,7 +262,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <div class="ig"><label>Nova senha</label><input id="newPass" type="password" placeholder="••••"></div>
     <button class="btn" onclick="changePass()">🔑 Alterar senha</button>
     <div class="title" style="margin-top:18px">👷 Funcionário</div>
-    <div class="hint">O funcionário entra pela tela de abertura, em "Sou funcionário", vê todos os pedidos com valores e clica em Aceitar → Preparado/Pronto → Entregue. Ele NÃO vê Financeiro, Config, custo nem lucro. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
+    <div class="hint">O funcionário entra pela tela de abertura, em "Sou funcionário", VENDE na aba Atender (o pedido sai carimbado com o nome dele) e cuida da Fila: Aceitar → Preparado/Pronto → Entregue. Ele NÃO edita nada: sem Config, Financeiro, Estoque, preços, custo, lucro, cancelar pedido nem fechar caixa. A senha dele é separada da sua e vale nos outros celulares (só o código dela sincroniza, nunca a senha aberta).</div>
     <div class="line"><span>Senha do funcionário</span><b id="funcStatus">não cadastrada</b></div>
     <div class="ig"><label>Nova senha do funcionário</label><input id="funcPass" type="password" inputmode="numeric" placeholder="••••"></div>
     <div class="row"><button class="btn g" onclick="removerFunc()">Remover</button><button class="btn" onclick="salvarFunc()">👷 Salvar senha do funcionário</button></div>
@@ -295,7 +295,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
  <div class="lockerro" id="lockErro"></div>
  <div id="lockEscolha">
   <button class="lockbtn admin" onclick="lockEscolha('admin')">🔑 Sou admin<small>Acesso completo: atender, fila, financeiro e configurações</small></button>
-  <button class="lockbtn func" onclick="lockEscolha('func')">👷 Sou funcionário<small>Só os pedidos: aceitar, preparado e entregue</small></button>
+  <button class="lockbtn func" onclick="lockEscolha('func')">👷 Sou funcionário<small>Vender no Atender e cuidar da fila: aceitar, preparado e entregue</small></button>
  </div>
  <div class="lockform" id="lockAdmin" style="display:none">
   <h3>🔑 Entrar como admin</h3>
@@ -605,7 +605,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-14d-pipoca-bebida';
+const PIPOCA_VERSAO='2026-12-14e-funcionario-vende';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -668,9 +668,9 @@ const _renderFila=renderFila;renderFila=function(){_renderFila();
  /* injeta status/cronômetro/nome em cada card */
  const cards=$('queueList').querySelectorAll('.q-item');
  S.queue.forEach((o,i)=>{const card=cards[i];if(!card||card.dataset.st)return;card.dataset.st=1;const st=STATUS[o.status||'aguardando']||STATUS.aguardando;const min=(Date.now()-o.ts)/60000;const cor=min>15?'var(--danger)':min>8?'var(--accent)':'var(--success)';
- const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+(o.aceitoPor?' · ✅ '+esc(o.aceitoPor):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
+ const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+(o.vendidoPor?' · 🛒 vendeu: '+esc(o.vendidoPor):'')+(o.aceitoPor?' · ✅ '+esc(o.aceitoPor):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
  card.insertBefore(div,card.children[1]||null);if(modoFunc){const r=card.querySelector('.row');if(r)r.style.display='none'}});if(modoFunc)$('qActions').style.display='none'};
-const _msgOrder=msgOrder;msgOrder=function(o){return _msgOrder(o).replace('*Cliente '+o.n+'*','*Cliente '+o.n+(o.nome?' — '+o.nome:'')+'*')};
+const _msgOrder=msgOrder;msgOrder=function(o){return _msgOrder(o).replace('*Cliente '+o.n+'*','*Cliente '+o.n+(o.nome?' — '+o.nome:'')+'*')+(o.vendidoPor?'\n👷 Vendido por '+o.vendidoPor:'')};
 /* fechar caixa */
 async function fecharCaixa(){const m=metrics('hoje');if(!(await confirmar('Fechar o caixa de hoje? Total '+brl(m.rec)+' · Lucro '+brl(m.lucro)+'. A fila aberta vai para o histórico e a contagem recomeça.')))return;
  S.fechamentos.push({ts:Date.now(),rec:m.rec,lucro:m.lucro,cnt:m.cnt,pays:m.pays});S.hist=S.hist.concat(S.queue);S.queue=[];S.counter=1;save();renderAll();renderFin();toast('💰 Caixa fechado: '+brl(m.rec))}
@@ -694,7 +694,7 @@ function fecharFunc(){$('funcOv').style.display='none'}
 async function entrarFunc(){const nome=$('funcNome').value.trim(),senha=$('funcSenha').value;if(!senha){toast('Digite a senha do funcionário',1);return}
  if(await hashSenha(senha)!==S.cfg.funcHash){toast('Senha do funcionário incorreta',1);return}
  funcNome=nome;try{localStorage.setItem('pipoca_func_nome',nome);localStorage.setItem('pipoca_modo','func');localStorage.setItem('pipoca_sessao','func');localStorage.setItem('pipoca_sessao_fp',S.cfg.funcHash)}catch(e){}
- modoFunc=true;unlocked=false;fecharFunc();esconderBloqueio();aplicarModo();toast('👷 Olá'+(nome?', '+nome:'')+'! Pedidos na tela.')}
+ modoFunc=true;unlocked=false;fecharFunc();esconderBloqueio();aplicarModo();toast('👷 Olá'+(nome?', '+nome:'')+'! Atender e Fila na tela.')}
 function sairFunc(){modoFunc=false;unlocked=false;limparSessao();aplicarModo();mostrarBloqueio();toast('Você saiu da área do funcionário')}
 function aplicarModo(){
  $('btnFunc').style.display=modoFunc?'none':'';$('btnSairFunc').style.display=modoFunc?'':'none';
@@ -737,14 +737,14 @@ const _changePassLock=changePass;changePass=function(){const antes=S.cfg.senha;_
 /* sessão antiga não fura senha trocada/removida (conferido a cada sincronização) */
 function validarSessao(){const sess=lerSessao();
  if(modoFunc){if(!S.cfg.funcHash||sess.fp!==S.cfg.funcHash){modoFunc=false;unlocked=false;limparSessao();aplicarModo();mostrarBloqueio('👷 A senha do funcionário foi trocada ou removida. Entre de novo com a senha nova.');toast('Sessão do funcionário encerrada',1,4000)}return}
- if(bloqueado&&sess.modo==='func'&&S.cfg.funcHash){if(sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;esconderBloqueio();aplicarModo();toast('👷 Olá'+(funcNome?', '+funcNome:'')+'! Pedidos na tela.')}else limparSessao()}
+ if(bloqueado&&sess.modo==='func'&&S.cfg.funcHash){if(sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;esconderBloqueio();aplicarModo();_goOrig('atend');toast('👷 Olá'+(funcNome?', '+funcNome:'')+'! Atender e Fila na tela.')}else limparSessao()}
  if(!bloqueado&&sess.modo==='admin'&&sess.fp!==fpAdmin()){unlocked=false;limparSessao();aplicarModo();mostrarBloqueio('🔑 A senha do admin foi trocada. Entre de novo.')}
  const ln=$('lockNome');if(bloqueado&&ln)ln.textContent=S.cfg.nome||'Pipoca Express'}
 const _syncReceberLock=syncReceber;syncReceber=async function(){await _syncReceberLock();validarSessao()};
 function iniciarBloqueio(){let sess=lerSessao();
  /* quem já era funcionário antes desta tela continua funcionário */
  if(!sess.modo&&modoFunc&&S.cfg.funcHash){salvarSessao('func',S.cfg.funcHash);sess=lerSessao()}
- if(sess.modo==='func'&&S.cfg.funcHash&&sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;aplicarModo();return}
+ if(sess.modo==='func'&&S.cfg.funcHash&&sess.fp===S.cfg.funcHash){modoFunc=true;unlocked=false;aplicarModo();_goOrig('atend');return}
  if(sess.modo==='admin'&&sess.fp===fpAdmin()){modoFunc=false;unlocked=true;aplicarModo();return}
  /* funcionário aguardando a senha chegar pela sincronização: fica no bloqueio sem perder a sessão */
  if(!(sess.modo==='func'&&!S.cfg.funcHash))limparSessao();
@@ -856,6 +856,55 @@ printReport=async function(){const m=metrics(per),W=S.cfg.largura||32,L='-'.repe
 /* categoria que chega pela sincronização já entra classificada */
 const _syncReceberCat=syncReceber;
 syncReceber=async function(){await _syncReceberCat();garantirCats()};
+
+/* ===== FUNCIONÁRIO VENDE — só Atender + Fila, sem editar nada ===== */
+function barrarFunc(){if(!modoFunc)return false;toast('👷 Funcionário vende e cuida da fila — editar é só com o admin',1,3500);return true}
+aplicarModo=function(){
+ $('btnFunc').style.display='none';$('btnSairFunc').style.display=modoFunc?'':'none';
+ $('pBtn').style.display=modoFunc?'none':'';$('hdrNext').style.display='';
+ document.querySelectorAll('.nav button').forEach(b=>{b.style.display=(modoFunc&&b.dataset.s!=='atend'&&b.dataset.s!=='fila')?'none':''});
+ renderAll();atualizarBotoesSair()};
+const _goVenda=go;go=function(s){if(modoFunc){if(s!=='atend'&&s!=='fila'){toast('👷 Área do funcionário: Atender e Fila',1);return}if(bloqueado)return;return _goOrig(s)}return _goVenda(s)};
+/* vender: carimba quem vendeu; pedido novo sincroniza e alerta nos outros celulares */
+const _addToQueueVenda=addToQueue;
+addToQueue=function(){
+ if(modoFunc&&S.editing!==null){barrarFunc();S.editing=null;S.cart=[];save();renderAll();return}
+ if(!S.cart.length){toast('Toque nos produtos para montar o pedido',1);return}
+ const antes=new Set(S.queue.map(o=>o.id));
+ _addToQueueVenda();
+ const novo=S.queue.find(o=>!antes.has(o.id));
+ if(novo&&modoFunc){novo.vendidoPor=funcNome||'Funcionário';novo.vendidoEm=Date.now()}
+ const nc=$('nomeCliente');if(nc)nc.value='';
+ save();renderAll();
+ if(novo&&modoFunc)toast('🛒 Pedido na fila — vendido por '+(funcNome||'funcionário'))};
+/* funcionário entra limpo no Atender (sem carrinho/edição herdados do admin) */
+const _entrarFuncVenda=entrarFunc;
+entrarFunc=async function(){await _entrarFuncVenda();if(modoFunc){S.cart=[];S.editing=null;S.pay='dinheiro';S.paid=null;S.recebido=0;S.nomeCliente='';const nc=$('nomeCliente');if(nc)nc.value='';save();renderAll();go('atend')}};
+/* imprimir no celular do funcionário: nem tenta (auto-imprimir fica no admin) */
+const _printOrderVenda=printOrder;
+printOrder=function(o){if(modoFunc)return;return _printOrderVenda(o)};
+/* tudo que edita/configura/exclui é barrado no modo funcionário, mesmo chamando a função */
+['editOrder','delOrder','resetQueue','sendOne','sendAll','openWA','printById','printAllPending','showPixOrder',
+ 'fecharCaixa','exportData','importData','clearAll','addProduct','updProd','delProd','toggleAtivo',
+ 'addFixo','updFixo','delFixo','addDespesa','delDespesa','saveLoja','savePix','changePass','salvarFunc','removerFunc',
+ 'setStock','stkAdj','setEstMin','connectPrinter','testPrint','testPix','sendReportWA','printReport','cfgTab','setPer'
+].forEach(function(n){const orig=window[n];if(typeof orig==='function'){window[n]=function(){if(barrarFunc())return;return orig.apply(this,arguments)}}});
+/* telas sensíveis nem renderizam no modo funcionário */
+const _renderFinVenda=renderFin;
+renderFin=function(){if(modoFunc){$('finKpis').innerHTML='';$('vList').innerHTML='';$('dpList').innerHTML='';return}return _renderFinVenda()};
+const _renderCfgVenda=renderCfg;
+renderCfg=function(){if(modoFunc){$('prodEdit').innerHTML='';$('fixEdit').innerHTML='';return}return _renderCfgVenda()};
+const _renderEstVenda=renderEst;
+renderEst=function(){if(modoFunc){$('estList').innerHTML='';return}return _renderEstVenda()};
+const _renderStkVenda=renderStk;
+renderStk=function(){_renderStkVenda();if(modoFunc){$('estAlert').innerHTML='';$('bdE').style.display='none'}};
+
+/* entregue sai da vista na hora: fila só mostra quem ainda não foi entregue */
+function limparEntregues(){const ent=S.queue.filter(o=>o.status==='entregue');if(!ent.length)return false;
+ ent.forEach(o=>{if(!S.hist.some(h=>h.id===o.id))S.hist.push(o)});
+ S.queue=S.queue.filter(o=>o.status!=='entregue');save();return true}
+const _renderFilaVenda=renderFila;
+renderFila=function(){limparEntregues();return _renderFilaVenda()};
 /* init */
 iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
