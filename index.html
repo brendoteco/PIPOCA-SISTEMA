@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-15b-guardiao-silencioso -->
+<!-- PIPOCA-VERSAO:2026-12-15c-fechamento-caixa -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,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">
@@ -361,7 +361,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
     <button class="btn ok" onclick="exportData()" style="margin-bottom:8px">⬇️ Exportar backup completo</button>
     <button class="btn g" onclick="document.getElementById('impFile').click()">⬆️ Importar backup</button>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-15b-guardiao-silencioso</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
+    <div style="margin-top:14px"><div class="line"><span>Versão</span><span>Pipoca PDV <span id="versaoPipoca">2026-12-15c-fechamento-caixa</span></span></div><div class="line"><span>Último backup</span><span id="lastBkp">Nunca</span></div><div class="line"><span>Tamanho dos dados</span><span id="dataSize"></span></div></div>
    </div>
   </div>
 
@@ -798,7 +798,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-15b-guardiao-silencioso';
+const PIPOCA_VERSAO='2026-12-15c-fechamento-caixa';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -872,10 +872,39 @@ const _renderFila=renderFila;renderFila=function(){_renderFila();
  const div=document.createElement('div');div.innerHTML='<div class="line"><span><b>'+st[0]+'</b>'+(o.nome?' · 👤 '+esc(o.nome):'')+(o.vendidoPor?' · 🛒 vendeu: '+esc(o.vendidoPor):'')+(o.aceitoPor?' · ✅ '+esc(o.aceitoPor):'')+'</span><span style="color:'+cor+';font-weight:800">⏱️ '+tempoFila(o.ts)+'</span></div><button class="btn ok sm" style="width:100%;margin:6px 0" onclick="avancarStatus('+o.id+')">'+st[2]+'</button>';
  card.insertBefore(div,card.children[1]||null);if(modoFunc){const r=card.querySelector('.row');if(r)r.style.display='none'}});if(modoFunc)$('qActions').style.display='none'};
 const _msgOrder=msgOrder;msgOrder=function(o){return _msgOrder(o).replace('*Cliente '+o.n+'*','*Cliente '+o.n+(o.nome?' — '+o.nome:'')+'*')+(o.vendidoPor?'\n👷 Vendido por '+o.vendidoPor:'')};
-/* fechar caixa */
-async function fecharCaixa(){const m=metrics('hoje');if(!(await confirmar('Fechar o caixa de hoje? Total '+brl(m.rec)+' · Lucro '+brl(m.lucro)+'. A fila aberta vai para o histórico e a contagem recomeça.')))return;
- S.fechamentos.push({ts:Date.now(),rec:m.rec,lucro:m.lucro,cnt:m.cnt,pays:m.pays});moverFilaParaHistorico();S.counter=1;save();renderAll();renderFin();toast('💰 Caixa fechado: '+brl(m.rec))}
-const _renderFin=renderFin;renderFin=function(){_renderFin();const el=$('finKpis');if(el&&!$('btnFecharCaixa')){const d=document.createElement('div');d.innerHTML='<button class="btn ok" id="btnFecharCaixa" onclick="fecharCaixa()" style="margin:8px 0">💰 Fechar caixa de hoje</button>'+(S.fechamentos.length?'<div class="small">Último fechamento: '+new Date(S.fechamentos[S.fechamentos.length-1].ts).toLocaleString('pt-BR')+' · '+brl(S.fechamentos[S.fechamentos.length-1].rec)+'</div>':'');el.appendChild(d)}};
+/* fechar caixa: período desde o último fechamento de hoje (não conta a mesma venda duas vezes) */
+function resumoFechamento(){
+ normalizarEstado(S);
+ const agora=Date.now(),inicioDia=dayStart(new Date(agora));
+ const ultimo=(S.fechamentos||[]).slice().sort((a,b)=>b.ts-a.ts)[0];
+ const desde=(ultimo&&ultimo.ts>=inicioDia)?ultimo.ts+1:inicioDia;
+ const os=S.hist.concat(S.queue).filter(o=>o.ts>=desde&&o.ts<=agora);
+ const rec=os.reduce((s,o)=>s+sumItems(o.items),0),cmv=os.reduce((s,o)=>s+costItems(o.items),0);
+ const pays={dinheiro:0,pix:0,cartao:0};os.forEach(o=>{const k=pays[o.pay]!=null?o.pay:'dinheiro';pays[k]+=sumItems(o.items)});
+ const dps=(S.despesas||[]).filter(d=>d.ts>=desde&&d.ts<=agora),extras=dps.reduce((s,d)=>s+(Number(d.valor)||0),0);
+ /* custo fixo do dia entra só no primeiro fechamento do dia */
+ const fixos=(ultimo&&ultimo.ts>=inicioDia)?0:(S.fixos||[]).reduce((s,f)=>s+(Number(f.valor)||0),0)/(S.cfg.dias||20);
+ const cats=(typeof calcCats==='function')?calcCats({os:os,live:false}).cats:null;
+ return{desde:desde,os:os,rec:rec,cmv:cmv,cnt:os.length,pays:pays,extras:extras,fixos:fixos,lucro:rec-cmv-extras-fixos,cats:cats}}
+async function fecharCaixa(){
+ const m=resumoFechamento();
+ if(!m.cnt){toast('💰 Nada novo para fechar desde o último fechamento',1,3500);return}
+ const avisoCarrinho=(S.cart&&S.cart.length&&S.editing===null)?' O carrinho aberto NÃO entra neste fechamento.':'';
+ if(!(await confirmar('Fechar o caixa? '+m.cnt+' pedido(s) · Total '+brl(m.rec)+' · Lucro '+brl(m.lucro)+'. A fila aberta vai para o histórico e a numeração recomeça.'+avisoCarrinho)))return;
+ S.fechamentos.push({ts:Date.now(),desde:m.desde,rec:m.rec,lucro:m.lucro,cnt:m.cnt,pays:m.pays,cats:m.cats,extras:m.extras,fixos:m.fixos});
+ moverFilaParaHistorico();S.counter=1;save();renderAll();renderFin();toast('💰 Caixa fechado: '+brl(m.rec))}
+function linhaFechamento(f){
+ const cats=f.cats?('🍿 '+f.cats.pipoca.qtd+' un. · '+brl(f.cats.pipoca.valor)+' &nbsp; 🥤 '+f.cats.bebida.qtd+' un. · '+brl(f.cats.bebida.valor)+(f.cats.outros&&f.cats.outros.qtd?' &nbsp; 📦 '+f.cats.outros.qtd+' un. · '+brl(f.cats.outros.valor):'')+'<br>'):'';
+ const pays=f.pays?('💵 '+brl(f.pays.dinheiro||0)+' &nbsp; 🟢 Pix '+brl(f.pays.pix||0)+' &nbsp; 💳 '+brl(f.pays.cartao||0)):'';
+ return '<div class="line" style="display:block;padding:8px 0"><b>'+dow(f.ts)+', '+ddmm(f.ts)+' às '+hhmm(f.ts)+'</b> · '+f.cnt+' pedido(s)<br>'
+ +'<span style="font-size:17px;font-weight:800">Total '+brl(f.rec)+'</span> · Lucro <b>'+brl(f.lucro)+'</b><br>'
+ +'<span class="small">'+cats+pays+'</span></div>'}
+const _renderFin=renderFin;renderFin=function(){_renderFin();const el=$('finKpis');if(el&&!$('btnFecharCaixa')){
+ const lista=(S.fechamentos||[]).slice().sort((a,b)=>b.ts-a.ts).slice(0,30);
+ const d=document.createElement('div');
+ d.innerHTML='<button class="btn ok" id="btnFecharCaixa" onclick="fecharCaixa()" style="margin:8px 0">💰 Fechar caixa de hoje</button>'
+ +(lista.length?'<div class="card" style="margin-top:8px"><b>🧾 Fechamentos de caixa</b>'+lista.map(linhaFechamento).join('')+'</div>':'<div class="small">Nenhum fechamento registrado ainda.</div>');
+ el.appendChild(d)}};
 /* config som */
 const _renderCfg=renderCfg;renderCfg=function(){_renderCfg();const sel=$('cSom');if(sel)sel.value=S.cfg.som===false?'0':'1';const v=$('versaoPipoca');if(v)v.textContent=PIPOCA_VERSAO};
 /* auto-atualização */
