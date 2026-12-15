@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-15g-sessao-sempre-logado -->
+<!-- PIPOCA-VERSAO:2026-12-15h-vendas-funcionario-tempo-real -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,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">
@@ -818,7 +818,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-15g-sessao-sempre-logado';
+const PIPOCA_VERSAO='2026-12-15h-vendas-funcionario-tempo-real';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -833,7 +833,7 @@ save=function(){_saveOrig();syncAgendar()};
 async function syncReceber(force){try{const r=await fetch(FB+'?cb='+Date.now());if(!r.ok)return;const c=await r.json();
  if(!c){syncLiberado=true;syncEnviar();return} // nuvem vazia: estreia pelo celular principal sobe o que tem
  if(c._dev===DEV||(c._ts||0)<=ultimoSync){syncLiberado=true;return}
- if(!force&&document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return; // não apaga digitação
+ const digitando=!force&&document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); // adota a nuvem mesmo digitando, sem apagar o campo (só não re-renderiza a Config)
  const senhaLocal=S.cfg.senha,cartLocal=S.cart,nomeLocal=S.nomeCliente;
  const numLocal={counter:S.counter,counterTs:Number(S.counterTs)||0,ciclo:Number(S.ciclo)||0,fechamentos:(S.fechamentos||[]).slice()};
  const pendLocais=((S.cfg&&S.cfg.funcionarios)||[]).filter(f=>f&&f.pendente);
@@ -855,7 +855,7 @@ async function syncReceber(force){try{const r=await fetch(FB+'?cb='+Date.now());
  ultimoSync=c._ts||Date.now();syncLiberado=true;
  /* cadastro feito neste celular (ex.: funcionário novo, ainda sem sincronizar) nunca se perde ao adotar a nuvem */
  if(pendLocais.length){S.cfg.funcionarios=S.cfg.funcionarios||[];const ids=new Set(S.cfg.funcionarios.map(f=>f.id));const hashes=new Set(S.cfg.funcionarios.map(f=>f.hash));let entrou=false;pendLocais.forEach(f=>{if(!ids.has(f.id)&&!hashes.has(f.hash)){S.cfg.funcionarios.push(f);entrou=true}});if(entrou){_saveOrig();syncAgendar()}}
- _saveOrig();if(corrigirNuvem)syncAgendar();renderAll();if($('s-cfg').classList.contains('active'))renderCfg();
+ _saveOrig();if(corrigirNuvem)syncAgendar();renderAll();if($('s-cfg').classList.contains('active')){if(digitando){if(typeof renderResumoFuncionarios==='function')renderResumoFuncionarios()}else renderCfg()};
  if(novos.length){alertaPedido(novos.length)}else syncBanner('☁️ Atualizado pelo outro celular');
  conhecidos=new Set(S.queue.map(o=>o.id));
 }catch(e){/* leitura falhou: segue local, banner do envio avisa */}}
@@ -1207,22 +1207,47 @@ function funcionarioPorSenha(senha){
  return{hash:h,func:garantirFuncionarios().find(f=>f.hash===h)||null}}
 function senhaJaUsada(hash,excetoId){return garantirFuncionarios().some(f=>f.hash===hash&&f.id!==excetoId)}
 
-/* vendas do período atual por funcionário (depois do fechamento zera junto; fila + histórico; quem foi excluído continua aparecendo pelo carimbo) */
+/* vendas do período atual por funcionário, em tempo real (depois do fechamento zera junto;
+   fila + histórico sem duplicar; quem foi excluído continua aparecendo pelo carimbo;
+   venda sem carimbo/Admin entra como Admin/sem funcionário — nunca some do total) */
 function resumoFuncionariosHoje(){
+ normalizarEstado(S); /* mesmo pedido na fila e no histórico conta uma vez só, igual ao financeiro */
  const ini=inicioPeriodoAtual(),fim=dayStart(new Date())+864e5-1,mapa=new Map();
  garantirFuncionarios().filter(f=>!f.pendente).forEach(f=>mapa.set(f.id,{id:f.id,nome:f.nome,funcao:f.funcao==='fazedor'?'fazedor':'atendente',ativo:f.ativo!==false,cadastrado:true,qtd:0,valor:0,ultima:0}));
+ const admin={id:'admin',nome:'Admin / sem funcionário',funcao:'admin',ativo:true,cadastrado:true,qtd:0,valor:0,ultima:0};
+ const vistos=new Set();
  (S.hist||[]).concat(S.queue||[]).forEach(o=>{
-  if(!o||(!o.vendidoPor&&!o.vendidoPorId))return;
-  const ts=o.vendidoEm||o.ts;if(!ts||ts<ini||ts>fim)return;
-  let chave=o.vendidoPorId||'';
-  if(!mapa.has(chave)){
-   const porNome=S.cfg.funcionarios.find(f=>f.nome===o.vendidoPor);
-   chave=porNome?porNome.id:('nome:'+(o.vendidoPor||'Funcionário'));
-   if(!mapa.has(chave))mapa.set(chave,{id:chave,nome:o.vendidoPor||'Funcionário',ativo:false,cadastrado:false,qtd:0,valor:0,ultima:0});
-  }
-  const r=mapa.get(chave);r.qtd++;r.valor+=sumItems(o.items||[]);if(ts>r.ultima)r.ultima=ts;
+  if(!o)return;
+  if(o.id!==undefined&&o.id!==null&&o.id!==''){const k=String(o.id);if(vistos.has(k))return;vistos.add(k)}
+  const ts=o.ts||o.vendidoEm;if(!ts||ts<ini||ts>fim)return; /* período igual ao financeiro: pela hora do pedido */
+  let r=null;
+  if(o.vendidoPorId&&mapa.has(o.vendidoPorId))r=mapa.get(o.vendidoPorId);
+  else if(o.vendidoPor){
+   const nome=String(o.vendidoPor).trim().toLowerCase();
+   const porNome=S.cfg.funcionarios.find(f=>String(f.nome||'').trim().toLowerCase()===nome);
+   if(porNome&&mapa.has(porNome.id))r=mapa.get(porNome.id);
+   else if(nome==='admin')r=admin;
+   else{const chave='nome:'+o.vendidoPor;
+    if(!mapa.has(chave))mapa.set(chave,{id:chave,nome:o.vendidoPor,ativo:false,cadastrado:false,qtd:0,valor:0,ultima:0});
+    r=mapa.get(chave)}
+  }else r=admin; /* sem carimbo: conta no Admin/sem funcionário, não some */
+  r.qtd++;r.valor+=sumItems(o.items||[]);
+  const quando=o.vendidoEm||ts;if(quando>r.ultima)r.ultima=quando;
  });
- return Array.from(mapa.values())}
+ return Array.from(mapa.values()).concat([admin])}
+function renderResumoFuncionarios(){
+ const resumo=$('funcResumo');if(!resumo||modoFunc)return;
+ const rs=resumoFuncionariosHoje();
+ const totQ=rs.reduce((a,r)=>a+r.qtd,0),totV=rs.reduce((a,r)=>a+r.valor,0);
+ const fechFunc=ultimoFechamentoHoje();
+ resumo.innerHTML='<div class="small" style="margin-bottom:6px">Hoje é <b>'+fmtDia(Date.now())+'</b>'+(fechFunc?' · caixa fechado às '+hhmm(fechFunc.ts)+' — abaixo só o período novo':'')+' · atualiza sozinho em tempo real</div>'
+  +(rs.length?rs.map(r=>'<div class="line"><span>'+(r.funcao==='admin'?'👑':'👷')+' <b>'+esc(r.nome)+'</b>'
+    +(r.funcao==='admin'?'':' <span class="small">('+(r.funcao==='fazedor'?'🍿 fazedor':'🛒 atendente')+')</span>')
+    +(r.cadastrado?(r.ativo?'':' <span class="small">(desativado)</span>'):' <span class="small">(sem cadastro atual)</span>')
+    +'<br><span class="small">'+r.qtd+' pedido(s) · última venda: '+(r.ultima?fmtDiaHora(r.ultima):'—')+'</span></span><b>'+brl(r.valor)+'</b></div>').join('')
+   :'<div class="empty">Nenhum funcionário cadastrado</div>')
+  +'<div class="line"><span><b>Total '+(fechFunc?'do período novo':'de hoje')+' (funcionários + admin)</b></span><b>'+totQ+' pedido(s) · '+brl(totV)+'</b></div>';
+}
 function renderFuncionarios(){
  const lista=$('funcList'),resumo=$('funcResumo');if(!lista&&!resumo)return;
  if(modoFunc){if(lista)lista.innerHTML='';if(resumo)resumo.innerHTML='';return} /* funcionário não vê cadastro nem resumo */
@@ -1238,18 +1263,7 @@ function renderFuncionarios(){
   +'<button class="btn g sm" onclick="alternarFuncionario(\''+f.id+'\')">'+(f.ativo===false?'▶️ Ativar':'⏸️ Desativar')+'</button>'
   +'<button class="btn out sm" onclick="excluirFuncionario(\''+f.id+'\')">🗑️ Excluir</button></div></div>').join('')
   :'<div class="empty">Nenhum funcionário cadastrado ainda. Cadastre nome e senha abaixo.</div>';
- if(resumo){
-  const rs=resumoFuncionariosHoje();
-  const totQ=rs.reduce((a,r)=>a+r.qtd,0),totV=rs.reduce((a,r)=>a+r.valor,0);
-  const fechFunc=ultimoFechamentoHoje();
-  resumo.innerHTML='<div class="small" style="margin-bottom:6px">Hoje é <b>'+fmtDia(Date.now())+'</b>'+(fechFunc?' · caixa fechado às '+hhmm(fechFunc.ts)+' — abaixo só o período novo':'')+'</div>'
-   +(rs.length?rs.map(r=>'<div class="line"><span>👷 <b>'+esc(r.nome)+'</b>'
-     +' <span class="small">('+(r.funcao==='fazedor'?'🍿 fazedor':'🛒 atendente')+')</span>'
-     +(r.cadastrado?(r.ativo?'':' <span class="small">(desativado)</span>'):' <span class="small">(sem cadastro atual)</span>')
-     +'<br><span class="small">'+r.qtd+' pedido(s) · última venda: '+(r.ultima?fmtDiaHora(r.ultima):'—')+'</span></span><b>'+brl(r.valor)+'</b></div>').join('')
-    :'<div class="empty">Nenhum funcionário cadastrado</div>')
-   +'<div class="line"><span><b>Total vendido pelos funcionários '+(fechFunc?'no período novo':'hoje')+'</b></span><b>'+totQ+' pedido(s) · '+brl(totV)+'</b></div>';
- }}
+ renderResumoFuncionarios();}
 async function cadastrarFuncionario(){
  if(barrarFunc())return;
  const nome=($('funcNovoNome').value||'').trim(),senha=($('funcNovoSenha').value||'').trim();
@@ -1405,8 +1419,17 @@ addToQueue=function(){
  const antes=new Set(S.queue.map(o=>o.id));
  _addToQueueFunc();
  const novo=S.queue.find(o=>!antes.has(o.id));
- if(novo&&modoFunc){novo.vendidoPor=funcNome||'Funcionário';novo.vendidoPorId=funcId||'';
-  novo.vendidoEm=novo.vendidoEm||Date.now();save();renderAll()}};
+ if(novo){
+  /* TODA venda sai carimbada com quem vendeu — funcionário ou Admin.
+     Sem carimbo, a venda sumia do resumo por funcionário. */
+  if(modoFunc){
+   let nome=funcNome,id=funcId;
+   if(!nome||!id){try{const sess=lerSessao();if(sess&&sess.modo==='func'){nome=nome||sess.nome||'';id=id||sess.id||''}}catch(e){}}
+   const f=id?funcionarioPorId(id):null;
+   novo.vendidoPor=(f&&f.nome)||nome||'Funcionário';
+   novo.vendidoPorId=(f&&f.id)||id||'';
+  }else{novo.vendidoPor='Admin';novo.vendidoPorId='admin'}
+  novo.vendidoEm=novo.vendidoEm||novo.ts||Date.now();save();renderAll();renderResumoFuncionarios()}};
 const _avancarStatusFunc=avancarStatus;
 avancarStatus=function(id){
  const o=S.queue.find(x=>x.id===id);if(!o)return;
@@ -1763,6 +1786,8 @@ window.addEventListener('pageshow',function(){validarSessao()});
 
 /* init */
 iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{if(syncPend)syncEnviar()},15000);
+/* vendas por funcionário em tempo real: só o resumo se atualiza (não apaga campo digitado) */
+setInterval(()=>{if(!modoFunc&&$('s-cfg')&&$('s-cfg').classList.contains('active')&&typeof renderResumoFuncionarios==='function')renderResumoFuncionarios()},5000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
 window.addEventListener('online',()=>{syncEnviar();syncReceber()});
 setTimeout(checarVersao,4000);setInterval(checarVersao,300000);
