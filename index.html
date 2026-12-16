@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- PIPOCA-VERSAO:2026-12-16-sair-sempre-visivel -->
+<!-- PIPOCA-VERSAO:2026-12-16-auto-atualizar-sem-cache -->
 <title>Pipoca Express - PDV Fila de Pedidos</title>
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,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">
@@ -215,13 +215,14 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 @media(max-width:560px){.prod-resumo{grid-template-columns:1fr}}
 .hr .pbtn{white-space:nowrap;flex:none}
 #btnSairFunc,#btnSairAdmin{font-size:13px;font-weight:800;padding:8px 14px;min-height:36px}
+@media(max-width:560px){.upd-txt{display:none}#btnAtualizar{padding:8px 10px}}
 @media(max-width:430px){.logo h1{display:none}.header{padding-left:10px;padding-right:10px}}
 </style>
 </head>
 <body>
 <div class="header">
  <div class="logo"><div class="logo-icon">🍿</div><div style="min-width:0"><h1 id="hName">Pipoca Express</h1><p id="hClock">--:--:--</p></div></div>
- <div class="hr"><button class="pbtn" id="btnFunc" onclick="abrirFunc()">👷 Sou funcionário</button><button class="pbtn" id="btnSairFunc" onclick="confirmarSair()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="btnSairAdmin" onclick="confirmarSair()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
+ <div class="hr"><button class="pbtn" id="btnFunc" onclick="abrirFunc()">👷 Sou funcionário</button><button class="pbtn" id="btnSairFunc" onclick="confirmarSair()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="btnSairAdmin" onclick="confirmarSair()" style="display:none;background:#7f1d1d;color:#fff">🚪 Sair</button><button class="pbtn" id="btnAtualizar" onclick="forcarAtualizacao()" title="Buscar versão nova">🔄<span class="upd-txt"> Atualizar</span></button><button class="pbtn" id="pBtn" onclick="connectPrinter()">🖨️ Desconectada</button><span class="tag" id="hdrNext">Cliente 1</span></div>
 </div>
 <div class="banner" id="banner"></div><div id="syncBar" style="display:none;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:14px"></div><div id="novoAlerta" onclick="fecharAlerta()" style="display:none;background:#b45309;color:#fff;text-align:center;padding:14px;font-weight:800;font-size:17px;cursor:pointer"></div>
 
@@ -834,7 +835,7 @@ renderAll();pStatus();setInterval(renderBanner,1000);
 
 
 /* ===== MELHORA COMPLETA 14/12/2026 — sincronização, status, margem ===== */
-const PIPOCA_VERSAO='2026-12-16-sair-sempre-visivel';
+const PIPOCA_VERSAO='2026-12-16-auto-atualizar-sem-cache';
 S.cfg.som=S.cfg.som!==false;S.fechamentos=S.fechamentos||[];S.nomeCliente=S.nomeCliente||'';
 S.products.forEach(p=>{if(p.ativo===undefined)p.ativo=true});
 S.queue.forEach(o=>{o.status=o.status||'aguardando'});
@@ -956,7 +957,32 @@ const _renderFin=renderFin;renderFin=function(){_renderFin();const el=$('finKpis
 /* config som */
 const _renderCfg=renderCfg;renderCfg=function(){_renderCfg();const sel=$('cSom');if(sel)sel.value=S.cfg.som===false?'0':'1';const v=$('versaoPipoca');if(v)v.textContent=PIPOCA_VERSAO};
 /* auto-atualização */
-async function checarVersao(){try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/PIPOCA-VERSAO:([^\s*]+)/);if(m&&m[1]!==PIPOCA_VERSAO&&!sessionStorage.getItem('pipoca_upd_'+m[1])){sessionStorage.setItem('pipoca_upd_'+m[1],'1');location.reload()}}catch(e){}}
+/* Auto-atualização sem cache: location.reload() comum servia a cópia velha do
+   cache do celular (GitHub Pages manda max-age) e a trava antiga impedia tentar
+   de novo — por isso atualizar a página não trazia a versão nova. Agora navega
+   para URL com ?v=<versão nova>&cb=<hora>, que o cache nunca viu. Sessão e
+   dados ficam no localStorage/Firebase, intactos. */
+let _checandoVersao=false;
+function irParaVersaoNova(v){try{save()}catch(e){}
+ try{sessionStorage.setItem('pipoca_upd_alvo',v);sessionStorage.setItem('pipoca_upd_ts',String(Date.now()))}catch(e){}
+ location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&cb='+Date.now())}
+async function checarVersao(manual){if(_checandoVersao)return;_checandoVersao=true;
+ try{const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});
+  const t=await r.text();const m=t.match(/PIPOCA-VERSAO:([^\s<]+)/);
+  if(m&&m[1]!==PIPOCA_VERSAO){
+   /* anti-loop se o servidor atrasar: 1 tentativa automática/2min por versão;
+      botão Atualizar (manual) sempre tenta */
+   let alvo='',ts=0;try{alvo=sessionStorage.getItem('pipoca_upd_alvo')||'';ts=+sessionStorage.getItem('pipoca_upd_ts')||0}catch(e){}
+   if(manual||alvo!==m[1]||Date.now()-ts>120000){irParaVersaoNova(m[1])}
+   return}
+  if(manual)toast('✅ Já está na versão mais nova ('+PIPOCA_VERSAO+')');
+ }catch(e){if(manual)toast('Sem internet para conferir a versão',1)}
+ finally{_checandoVersao=false}}
+function forcarAtualizacao(){toast('🔄 Buscando versão nova...');checarVersao(true)}
+/* chegou na versão nova: limpa o ?v= da barra sem recarregar */
+try{const _qv=new URLSearchParams(location.search).get('v');
+ if(_qv===PIPOCA_VERSAO){history.replaceState(null,'',location.pathname);
+  sessionStorage.removeItem('pipoca_upd_alvo')}}catch(e){}
 /* ===== ÁREA DO FUNCIONÁRIO ===== */
 /* modoFunc/funcNome declarados no topo */
 function sha256hex(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a))}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;var hash=sha256hex.h=sha256hex.h||[],k=sha256hex.k=sha256hex.k||[];var pc=k.length,isC={};for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0}}
@@ -1939,7 +1965,9 @@ iniciarBloqueio();syncReceber();setInterval(syncReceber,5000);setInterval(()=>{i
 setInterval(()=>{if(!modoFunc&&$('s-cfg')&&$('s-cfg').classList.contains('active')&&typeof renderResumoFuncionarios==='function')renderResumoFuncionarios()},5000);
 setInterval(()=>{if($('s-fila').classList.contains('active'))renderFila()},30000);
 window.addEventListener('online',()=>{syncEnviar();syncReceber()});
-setTimeout(checarVersao,4000);setInterval(checarVersao,300000);
+setTimeout(()=>checarVersao(),1200);setInterval(()=>checarVersao(),120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarVersao()});
+window.addEventListener('focus',()=>checarVersao());
 </script>
 </body>
 </html>
